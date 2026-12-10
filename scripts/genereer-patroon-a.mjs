@@ -4,7 +4,7 @@
 // Gebruik:
 //   node scripts/genereer-patroon-a.mjs --uitgever "Amaranthine Books" --prefix am --bestand amaranthine
 //        [--groepen AM-006,AM-007 | --edities 704,705] [--csv pad] [--map docs/design]
-//        [--uitzondering 617,604]
+//        [--uitzondering 617,604] [--porties 10]
 //
 //   --uitgever     naam zoals in de kolom "uitgever" van het csv en in public.publishers
 //   --prefix       voorvoegsel van de back-uptabellen (datacorrectie_<prefix>_*) en de tijdelijke tabellen
@@ -15,8 +15,12 @@
 //                  portie volstaat het blok 1 aan te passen of opnieuw te genereren.
 //   --uitzondering edition-id's waar een afwijkende of ontbrekende oplage is toegestaan, bovenop wat uit het
 //                  csv volgt (zie oplageUitzonderingen hieronder).
+//   --porties N    schrijft per portie van N groepen (hoogstens 10) een eigen script met alleen de gegevens van
+//                  die groepen: <map>/datacorrectie-<bestand>-01.sql, -02.sql, ... De groepen met proef = ja zijn
+//                  portie 01. Groepen die niet klaar zijn (onvolledige rij, oplage zonder besluit) blijven eruit
+//                  tot Eric beslist. Eén herstelscript voor alle porties. Niet samen met --groepen/--edities.
 //
-// Er wordt niets in de database gedaan: het script schrijft alleen twee .sql-bestanden.
+// Er wordt niets in de database gedaan: het script schrijft alleen .sql-bestanden.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -118,7 +122,10 @@ export function leesVoorstel(rijen, uitgever, extraUitzonderingen = []) {
     if (zonder.length || afwijkend) {
       const toegestaan = zonder.every((s) => s.count_note) && (!afwijkend || m);
       if (toegestaan || uitzondering.has(c.edition_id)) uitzondering.add(c.edition_id);
-      else waarschuwingen.push(`${g.groep}: oplage ${c.oplage} ≠ som ${som} van de subedities of een subeditie zonder oplage en zonder besluit; het SQL-script stopt voor deze groep.`);
+      else {
+        g.oplageProbleem = true;
+        waarschuwingen.push(`${g.groep}: oplage ${c.oplage} ≠ som ${som} van de subedities of een subeditie zonder oplage en zonder besluit; het SQL-script stopt voor deze groep.`);
+      }
     }
   }
 
@@ -216,6 +223,14 @@ export function correctieSql(v, o) {
   const byEd = new Map(v.groepen.map((g) => [g.container.edition_id, g]));
   const gekozen = o.edities.map((id) => byEd.get(id));
   const alle = v.groepen.map((g) => `${g.groep} ${g.container.edition_id}`);
+  const portie = o.portie
+    ? `--   Dit is portie ${o.portie.nr} van ${o.portie.totaal} (${gekozen.length} groepen${o.portie.proef ? ', de proef' : ''}). Blok 1 en blok 2 bevatten alleen
+--   deze groepen; ${o.portie.nr < o.portie.totaal ? `de volgende portie is datacorrectie-${o.bestand}-${String(o.portie.nr + 1).padStart(2, '0')}.sql` : 'dit is de laatste portie'}.
+--   1. Blok 1 is ingevuld; niets aanpassen (wil je minder groepen, schrap dan regels in blok 1).`
+    : `--   1. Vul in blok 1 de edition-id's in (hoogstens ${MAX_GROEPEN_PER_RUN} per run). Standaard de proef.`;
+  const rest = o.portie
+    ? `--   4. Rest: de volgende porties, elk eerst weer als droogloop.`
+    : `--   4. Rest: de andere edition-id's in blok 1, per portie eerst weer als droogloop.`;
 
   return `-- =====================================================================================================
 -- Datacorrectie ${o.uitgever}, patroon A (voorstel-datacorrectie-edities.md §4, §5, §6)
@@ -224,13 +239,13 @@ export function correctieSql(v, o) {
 -- alleen vlaggen, soort, naam en count_note veranderen (en, als het csv dat zegt, notes en foto's).
 --
 -- Gebruik (SQL-editor van Supabase, het hele script in één keer):
---   1. Vul in blok 1 de edition-id's in (hoogstens ${MAX_GROEPEN_PER_RUN} per run). Standaard de proef.
+${portie}
 --   2. Droogloop: laat het einde zoals het is (blok A). Je krijgt een "fout" met het rapport:
 --      dat is de bedoeling, alles is teruggedraaid. Er verandert niets.
 --   3. Proef: zelfde edition-id's, zet blok A in commentaar en haal blok B uit commentaar.
 --      Daarna de site nakijken (editiepagina, titelpagina, fotopagina). De cache van de
 --      overzichten en de zoekindex loopt tot een uur achter.
---   4. Rest: de andere edition-id's in blok 1, per portie eerst weer als droogloop.
+${rest}
 --   Terugzetten: datacorrectie-${o.bestand}-herstel.sql.
 --
 -- De SQL-editor toont alleen het resultaat van de laatste opdracht. Daarom komt het rapport bij de
@@ -251,7 +266,7 @@ begin;
 
 -- -----------------------------------------------------------------------------------------------------
 -- 1. Welke edities (de enige plek om in te vullen)
---    Alle groepen (groep editie):
+--    ${o.portie ? 'Groepen in dit script' : 'Alle groepen'} (groep editie):
 ${omloop(alle, 96).map((r) => `--      ${r}`).join('\n')}
 -- -----------------------------------------------------------------------------------------------------
 create temp table ${p}_param (edition_id int primary key) on commit drop;
@@ -570,7 +585,8 @@ export function herstelSql(v, o) {
   const vn = verschil('v.edition_id');
 
   return `-- =====================================================================================================
--- Herstel ${o.uitgever}: zet groepen terug uit de back-uptabellen van datacorrectie-${o.bestand}.sql
+-- Herstel ${o.uitgever}: zet groepen terug uit de back-uptabellen van datacorrectie-${o.bestand}${o.porties ? '-NN' : ''}.sql
+-- (${o.porties ? 'alle porties: ze delen dezelfde back-uptabellen' : 'het correctiescript'})
 -- Gegenereerd door scripts/genereer-patroon-a.mjs.
 --
 -- Teruggezet per groep (editie):
@@ -739,6 +755,7 @@ function main() {
     options: {
       uitgever: { type: 'string' }, prefix: { type: 'string' }, bestand: { type: 'string' },
       groepen: { type: 'string' }, edities: { type: 'string' }, uitzondering: { type: 'string' },
+      porties: { type: 'string' },
       csv: { type: 'string', default: 'docs/design/datacorrectie-edities-voorstel.csv' },
       map: { type: 'string', default: 'docs/design' },
     },
@@ -752,6 +769,7 @@ function main() {
 
   const rijen = parseCsv(fs.readFileSync(a.csv, 'utf8'));
   const v = leesVoorstel(rijen, a.uitgever, csvLijst(a.uitzondering).map(Number));
+  if (a.porties !== undefined) return schrijfPorties(a, v);
   const afgewezen = (id) => v.afgewezen.find((g) => g.container?.edition_id === id || g.groep === id);
 
   let edities;
@@ -786,6 +804,64 @@ function main() {
   for (const g of v.afgewezen) console.log(`  niet in het script (csv aanvullen): ${g.fouten.join(' ')}`);
   for (const w of v.waarschuwingen) console.log('  let op: ' + w);
   console.log(`  geschreven: ${uit}\n             ${herstel}`);
+}
+
+// De gegevens van alleen deze groepen (voor een portie).
+export function deelVoorstel(v, groepen) {
+  const ids = new Set(groepen.map((g) => g.container.edition_id));
+  return {
+    ...v,
+    groepen,
+    notes: v.notes.filter((n) => ids.has(n.edition_id)),
+    fotoDoel: v.fotoDoel.filter((d) => ids.has(d.edition_id)),
+    uitzondering: v.uitzondering.filter((id) => ids.has(id)),
+  };
+}
+
+// Verdeel de groepen die klaar zijn in porties: eerst de proef, daarna de rest per `n` in csv-volgorde.
+export function verdeelPorties(v, n) {
+  if (!Number.isInteger(n) || n < 1 || n > MAX_GROEPEN_PER_RUN) {
+    throw new Error(`--porties: een geheel getal van 1 tot ${MAX_GROEPEN_PER_RUN}.`);
+  }
+  const klaar = v.groepen.filter((g) => !g.oplageProbleem);
+  const wacht = [
+    ...v.afgewezen.map((g) => ({ groep: g.groep, waarom: g.fouten.join(' ') })),
+    ...v.groepen.filter((g) => g.oplageProbleem).map((g) => ({ groep: g.groep, waarom: `${g.groep}: oplage zonder besluit.` })),
+  ].sort((x, y) => x.groep.localeCompare(y.groep, 'en', { numeric: true }));
+  const proef = klaar.filter((g) => g.container.proef === 'ja');
+  const rest = klaar.filter((g) => g.container.proef !== 'ja');
+  const porties = [];
+  for (let i = 0; i < proef.length; i += n) porties.push({ groepen: proef.slice(i, i + n), proef: true });
+  for (let i = 0; i < rest.length; i += n) porties.push({ groepen: rest.slice(i, i + n), proef: false });
+  return { porties, klaar, wacht };
+}
+
+function schrijfPorties(a, v) {
+  if (a.groepen || a.edities) throw new Error('--porties gaat niet samen met --groepen of --edities.');
+  const { porties, klaar, wacht } = verdeelPorties(v, Number(a.porties));
+  if (!porties.length) throw new Error('Geen enkele groep is klaar.');
+  const csvNaam = path.basename(a.csv);
+  const geschreven = [];
+  porties.forEach((pt, i) => {
+    const nr = i + 1;
+    const o = {
+      uitgever: a.uitgever, prefix: a.prefix, bestand: a.bestand, csvNaam,
+      edities: pt.groepen.map((g) => g.container.edition_id),
+      portie: { nr, totaal: porties.length, proef: pt.proef },
+    };
+    const f = path.join(a.map, `datacorrectie-${a.bestand}-${String(nr).padStart(2, '0')}.sql`);
+    fs.writeFileSync(f, correctieSql(deelVoorstel(v, pt.groepen), o));
+    geschreven.push(`${f}: ${pt.groepen.map((g) => g.groep).join(', ')}${pt.proef ? ' (proef)' : ''}`);
+  });
+  const herstel = path.join(a.map, `datacorrectie-${a.bestand}-herstel.sql`);
+  fs.writeFileSync(herstel, herstelSql(v, { uitgever: a.uitgever, prefix: a.prefix, bestand: a.bestand, porties: true }));
+
+  console.log(`${a.uitgever}: ${klaar.length} groepen klaar in ${porties.length} porties; ${wacht.length} wachten op Eric.`);
+  for (const w of wacht) console.log(`  wacht: ${w.waarom}`);
+  for (const w of v.waarschuwingen.filter((x) => !/zekerheid/.test(x))) console.log('  let op: ' + w);
+  const gok = v.waarschuwingen.filter((x) => /zekerheid/.test(x)).length;
+  if (gok) console.log(`  let op: ${gok} subedities met zekerheid anders dan "zeker" (zie het csv).`);
+  console.log('  geschreven:\n    ' + [...geschreven, herstel].join('\n    '));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
