@@ -96,6 +96,23 @@ export function subEditionName(sub: {
 }
 
 /**
+ * Description of a limited edition (impression_label) as shown under its name. When the own name is filled in
+ * and the description starts with that name and a colon ("Artist Edition: Reversible dustjacket ..."), the
+ * prefix is left out, since the name is already the heading (DESIGN.md §7). Without a name nothing changes.
+ */
+export function limitedDescription(sub: { name?: string | null; impression_label?: string | null }) {
+  // Only trimmed: line breaks stay for the note on the variant page
+  const text = sub.impression_label?.trim() || null;
+  const name = clean(sub.name);
+  if (!text || !name) return text;
+  const colon = text.indexOf(":");
+  if (colon < 0 || clean(text.slice(0, colon))?.toLowerCase() !== name.toLowerCase()) return text;
+  const rest = text.slice(colon + 1).trim();
+  // "limited to 6 copies." reads as a sentence of its own: "Limited to 6 copies."
+  return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : null;
+}
+
+/**
  * Print run of a limited edition as text (DESIGN.md §7, Onbekende oplage): "Edition of 26"; without a count
  * the count note ("20 copies together with the Signed First Edition"); null without both.
  */
@@ -180,6 +197,8 @@ export type LimitedCard = {
   id: number;
   name: string;
   copies: string | null;
+  /** The copies text is a count note (unknown print run), not "Edition of N": it may wrap under the name. */
+  copiesIsNote: boolean;
   description: string | null;
   photos: TitlePhoto[];
   href: string;
@@ -193,7 +212,8 @@ export function toLimitedCards(subs: EditionSubRow[], editionTitle: string): Lim
       id: s.id,
       name: subEditionName(s),
       copies: copiesText(s),
-      description: s.impression_label?.replace(/\s+/g, " ").trim() || null,
+      copiesIsNote: countNoteOnly(s) !== null,
+      description: limitedDescription(s)?.replace(/\s+/g, " ") || null,
       photos: toPhotos(s.photos, `${editionTitle}, ${subEditionName(s)}`),
       href: `/sub-editions/${s.id}`,
     }));

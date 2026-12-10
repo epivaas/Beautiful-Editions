@@ -19,12 +19,13 @@ export function FilterChip({ children, count, selected = false, disabled = false
     : disabled
       ? "border-dashed border-leeg bg-transparent font-medium text-leeg"
       : "border-lijn bg-oppervlak font-medium text-creme hover:bg-rij-hover";
-  const classes = `inline-flex min-h-11 items-center gap-2 rounded-ctl border px-4 text-sm transition-colors ${state}`;
+  const classes = `inline-flex min-h-11 max-w-full items-center gap-2 rounded-ctl border px-4 py-1.5 text-sm transition-colors ${state}`;
   const content = (
     <>
       {children}
       {count !== undefined && (
-        <span className={`font-mono text-[13px] ${selected || disabled ? "" : "text-creme-gedempt"}`}>
+        // A text (count note) wraps inside the chip instead of widening it past the row
+        <span className={`min-w-0 font-mono text-[13px] leading-[1.2] ${selected || disabled ? "" : "text-creme-gedempt"}`}>
           {typeof count === "number" ? count.toLocaleString("en-US") : count}
         </span>
       )}
@@ -89,13 +90,19 @@ export function IncludesChip({ children, size = "md" }: LabelProps) {
   );
 }
 
-/** Variant label such as "Lettered · 26" or "Edition of 26". Gloed surface, never Gloed text. */
-export function VariantLabel({ children, size = "md" }: LabelProps) {
+/**
+ * Variant label such as "Lettered · 26" or "Edition of 26". Gloed surface, never Gloed text.
+ * A long count note ("20 copies together with ...") never sticks out of its row: at most the row's width,
+ * two lines at line height 1.2 (DESIGN.md §7, Onbekende oplage); the full text is in the tooltip.
+ */
+export function VariantLabel({ children, size = "md", wrap = true }: LabelProps & { wrap?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-ctl bg-gloed font-bold text-inkt ${LABEL_SIZES[size]}`}
+      title={wrap && typeof children === "string" ? children : undefined}
+      className={`inline-flex max-w-full items-center rounded-ctl bg-gloed py-1 font-bold text-inkt ${LABEL_SIZES[size]}`}
     >
-      {children}
+      {/* wrap={false}: one line that never breaks ("Edition of 26" next to a card's name, as before) */}
+      <span className={wrap ? "line-clamp-2 leading-[1.2]" : "whitespace-nowrap"}>{children}</span>
     </span>
   );
 }

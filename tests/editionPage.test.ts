@@ -5,6 +5,7 @@ import {
   contributorsByRole,
   copiesText,
   countNoteOnly,
+  limitedDescription,
   limitedEditionName,
   parsePrinting,
   subEditionName,
@@ -244,5 +245,68 @@ describe('own name and count note of a limited edition (sub_editions.name, count
       ['Standard edition', null],
       ['Unsigned First Edition', '20 copies together with the Signed First Edition'],
     ]);
+    // Only a count note may wrap under the name; "Edition of 6" stays next to it
+    expect(cards.map((c) => c.copiesIsNote)).toEqual([false, false, true]);
+  });
+});
+
+describe('limitedDescription: the name prefix of impression_label', () => {
+  const label = 'Artist Edition: NOT a hard-capped/numbered tier, sold via a time-window ordering model.';
+
+  it('leaves out "Name:" when the own name is filled in', () => {
+    expect(limitedDescription({ name: 'Artist Edition', impression_label: label })).toBe(
+      'NOT a hard-capped/numbered tier, sold via a time-window ordering model.'
+    );
+    expect(limitedDescription({ name: 'Standard Edition (Black)', impression_label: 'Standard Edition (Black): limited to 375 copies.' })).toBe(
+      'Limited to 375 copies.'
+    );
+  });
+
+  it('ignores case and extra spaces around the name and the colon', () => {
+    expect(limitedDescription({ name: 'Lettered  Edition', impression_label: '  lettered edition :  Limited to 26 copies.' })).toBe(
+      'Limited to 26 copies.'
+    );
+  });
+
+  it('keeps the description as it is without a name', () => {
+    expect(limitedDescription({ name: null, impression_label: label })).toBe(label);
+    expect(limitedDescription({ name: '  ', impression_label: label })).toBe(label);
+    expect(limitedDescription({ impression_label: label })).toBe(label);
+  });
+
+  it('keeps the description when it does not start with the name and a colon', () => {
+    const unsigned = 'Unsigned Edition (limitation not stated by publisher). Reference/main tier: rebound in goatskin.';
+    expect(limitedDescription({ name: 'Unsigned First Edition', impression_label: unsigned })).toBe(unsigned);
+    expect(limitedDescription({ name: 'Artist Edition', impression_label: 'Artist Edition signed by the artist' })).toBe(
+      'Artist Edition signed by the artist'
+    );
+    expect(limitedDescription({ name: 'Edition', impression_label: 'Artist Edition: x' })).toBe('Artist Edition: x');
+  });
+
+  it('starts the stripped description with a capital letter', () => {
+    expect(limitedDescription({ name: 'Deluxe Edition', impression_label: 'Deluxe Edition: limited to 6 copies. Rarest tier.' })).toBe(
+      'Limited to 6 copies. Rarest tier.'
+    );
+    expect(limitedDescription({ name: 'Artist Edition', impression_label: 'Artist Edition: 21 full-colour paintings.' })).toBe(
+      '21 full-colour paintings.'
+    );
+    // Without stripping the text is left exactly as it is, also its first letter
+    expect(limitedDescription({ name: null, impression_label: 'limited to 6 copies.' })).toBe('limited to 6 copies.');
+  });
+
+  it('keeps line breaks for the note, returns null when nothing is left', () => {
+    expect(limitedDescription({ name: 'Deluxe Edition', impression_label: 'Deluxe Edition:\nFirst line.\n\nSecond.' })).toBe(
+      'First line.\n\nSecond.'
+    );
+    expect(limitedDescription({ name: 'Deluxe Edition', impression_label: 'Deluxe Edition:' })).toBeNull();
+    expect(limitedDescription({ name: 'Deluxe Edition', impression_label: null })).toBeNull();
+  });
+
+  it('is used for the card description, on one line', () => {
+    const [card] = toLimitedCards(
+      [sub(1, { is_limited_edition: true, name: 'Artist Edition', impression_label: 'Artist Edition:\n  Reversible  dustjacket.' })],
+      'Red Rising'
+    );
+    expect(card.description).toBe('Reversible dustjacket.');
   });
 });

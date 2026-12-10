@@ -42,7 +42,7 @@ function LabelledRow({ label, children }: { label: string; children: ReactNode }
   return (
     <div className="flex items-center gap-3.5">
       <span className={`w-[76px] shrink-0 ${FIELD_LABEL}`}>{label}</span>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
+      <div className="flex min-w-0 flex-wrap gap-1.5">{children}</div>
     </div>
   );
 }

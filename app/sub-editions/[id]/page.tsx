@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getVariantPage } from "@/app/lib/editionPageQuery";
-import { contributorsByRole, countNoteOnly, subEditionName, toLimitedCards, worksOf } from "@/app/lib/editionPage";
+import { contributorsByRole, countNoteOnly, limitedDescription, subEditionName, toLimitedCards, worksOf } from "@/app/lib/editionPage";
 import { variantChips, variantFacts } from "@/app/lib/variantPage";
 import { editionPlace, includesOf, subEditionPlace, toPhotos } from "@/app/lib/titlePage";
 import { uniqueSources } from "@/app/lib/photos";
@@ -70,7 +70,7 @@ export default async function VariantPage({ params }: PageProps) {
   // Photo sources of this limited edition's own photos only, never those of the edition
   const sources = uniqueSources(ownPhotos);
   const facts = variantFacts(sub, edition);
-  const notes = [sub.impression_label, sub.details, sub.notes].filter((t): t is string => !!t?.trim());
+  const notes = [limitedDescription(sub), sub.details, sub.notes].filter((t): t is string => !!t?.trim());
   // Without a print run, the count note stands in for the number (DESIGN.md §7, Onbekende oplage)
   const countNote = countNoteOnly(sub);
 

@@ -194,7 +194,7 @@ export default async function StyleguidePage() {
         <p className="text-[13px] text-creme-gedempt">With credit, without credit (no © button), no photograph.</p>
       </section>
 
-      <section className="flex flex-col gap-5">
+      <section id="edition-cards" className="flex scroll-mt-4 flex-col gap-5">
         <Eyebrow>Edition cards</Eyebrow>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <EditionCard
@@ -214,6 +214,25 @@ export default async function StyleguidePage() {
             photo={third ? { src: third.src, credit: third.credit } : null}
           />
           <EditionCard href="#" title="Aucassin and Nicolette" publisher="Folio Society" binding="Quarter cloth" />
+          {/* Unknown print run: the count note stands in for the number and wraps (DESIGN.md §7) */}
+          <EditionCard
+            href="#"
+            title="Ready Player One"
+            publisher="Curious King"
+            year={2021}
+            variants={[
+              "Deluxe · 6",
+              "Unsigned First · 20 copies together with the Signed First Edition",
+              "Signed First · 20 copies together with the Unsigned First Edition",
+            ]}
+          />
+          <EditionCard
+            href="#"
+            title="Red Rising"
+            publisher="Curious King"
+            year={2026}
+            variants={["Lettered · 52", "Roman Numeral · 10", "Numbered · 350", "Artist · Limited to a 3-week ordering window"]}
+          />
         </div>
       </section>
 
