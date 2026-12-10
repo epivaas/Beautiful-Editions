@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { supabase } from "@/utils/supabase";
-import { getPublisherList } from "@/app/lib/overviewQueries";
+import { getPublisherList, orNull } from "@/app/lib/overviewQueries";
 import { getPublisherTitles } from "@/app/lib/publisherPageQuery";
 import { GROUP_BYS, groupPage, groupRows, inRange, isGroupBy, pageOfGroup, publisherTitleRows, yearCounts } from "@/app/lib/publisherPage";
 import { activeSpan, matchesFilter, overviewHref, paginate } from "@/app/lib/overview";
@@ -50,9 +50,10 @@ export default async function PublisherPage({ params, searchParams }: PageProps)
   const publisher = await getPublisher(id);
   if (!publisher) notFound();
 
-  const [data, list] = await Promise.all([getPublisherTitles(publisher.id), getPublisherList()]);
+  // The list only gives the active years in the band: without it, only that line is left out
+  const [data, list] = await Promise.all([getPublisherTitles(publisher.id), orNull(getPublisherList())]);
   const name = publisher.name.trim();
-  const listRow = list.find((p) => p.id === publisher.id);
+  const listRow = list?.find((p) => p.id === publisher.id);
   const span = listRow ? activeSpan([listRow.firstYear, listRow.lastYear], new Date().getFullYear()) : null;
 
   const q = query.q?.trim() || null;

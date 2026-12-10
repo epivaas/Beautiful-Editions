@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 
 type FilterChipProps = {
   children: ReactNode;
-  count?: number;
+  /** A number, or a short text that stands in for it (an unknown print run's count note). */
+  count?: number | string;
   selected?: boolean;
   /** No results for this filter: dashed and muted, but still visible so the row does not jump. */
   disabled?: boolean;
@@ -24,7 +25,7 @@ export function FilterChip({ children, count, selected = false, disabled = false
       {children}
       {count !== undefined && (
         <span className={`font-mono text-[13px] ${selected || disabled ? "" : "text-creme-gedempt"}`}>
-          {count.toLocaleString("en-US")}
+          {typeof count === "number" ? count.toLocaleString("en-US") : count}
         </span>
       )}
     </>

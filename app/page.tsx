@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { joinNames } from "@/app/lib/names";
 import { getPublisherSpotlight, getRecentEditions, getTitleSpotlight } from "@/app/lib/homeQueries";
-import { getPublisherList } from "@/app/lib/overviewQueries";
+import { getPublisherList, orNull } from "@/app/lib/overviewQueries";
 import { newSeed, publisherCountParts, roundedCount, seededShuffle } from "@/app/lib/home";
 import { toEditionRow, type TitleEditionRow } from "@/app/lib/titlePage";
 import HomeBand from "@/components/HomeBand";
@@ -75,18 +75,19 @@ export default async function HomePage({ searchParams }: PageProps) {
   const seed = Number.isFinite(shuffle) && shuffle > 0 ? shuffle : newSeed();
   const nextSeed = newSeed();
 
+  // A failed list leaves out only the block it feeds (spotlights, the count in the band); nothing is cached
   const [recent, titleSpotlight, publisherSpotlight, publishers] = await Promise.all([
     getRecentEditions(),
-    getTitleSpotlight(now),
-    getPublisherSpotlight(now),
-    getPublisherList(),
+    orNull(getTitleSpotlight(now)),
+    orNull(getPublisherSpotlight(now)),
+    orNull(getPublisherList()),
   ]);
-  const editionTotal = publishers.reduce((sum, p) => sum + p.editions, 0);
+  const editionTotal = publishers ? publishers.reduce((sum, p) => sum + p.editions, 0) : null;
   const whatsNew = seededShuffle(recent, seed).slice(0, 4);
 
   return (
     <div className="flex flex-col gap-14">
-      <HomeBand editions={roundedCount(editionTotal, 1000)} />
+      <HomeBand editions={editionTotal === null ? null : roundedCount(editionTotal, 1000)} />
 
       <Row id="whats-new" title="What's new" sentence="A selection of recently added editions, different every visit">
         <div className={GRID}>

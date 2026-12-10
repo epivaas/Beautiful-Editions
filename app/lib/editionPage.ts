@@ -18,6 +18,14 @@ export type EditionSubRow = {
   limited_state: { name: string; sort_order: number } | null;
   publisher_url: string | null;
   details: string | null;
+  /** The publisher's own name for this limited edition ("Hyde Edition"); empty falls back to the kind. */
+  name?: string | null;
+  /** Shown instead of a number when limited_edition_count is unknown ("20 copies together with ..."). */
+  count_note?: string | null;
+  pages_description?: string | null;
+  printer?: string | null;
+  binder?: string | null;
+  notes?: string | null;
   photos: TitlePhotoRow[] | null;
 };
 
@@ -59,14 +67,46 @@ export type EditionPageRow = {
 
 export type Fact = { label: string; value: string | null };
 
-/** Card name of a limited sub-edition (DESIGN.md §6): kind + "edition"; a Named Edition uses its own name. */
-export function limitedEditionName(stateName: string | null | undefined, label: string | null) {
+function clean(value: string | null | undefined) {
+  return value?.replace(/\s+/g, " ").trim() || null;
+}
+
+/**
+ * Card name of a limited sub-edition (DESIGN.md §6): the publisher's own name (`sub_editions.name`) when it is
+ * filled in; otherwise kind + "edition", and for a Named Edition the part before the colon of impression_label.
+ */
+export function limitedEditionName(stateName: string | null | undefined, label: string | null, name?: string | null) {
+  const own = clean(name);
+  if (own) return own;
   if (!stateName) return "Limited edition";
   if (stateName === "Named Edition") {
     const own = label?.split(":")[0]?.trim();
     return label?.includes(":") && own ? own : "Named edition";
   }
   return /\b(edition|state)$/i.test(stateName) ? stateName : `${stateName} edition`;
+}
+
+/** Name of a limited sub-edition row, see limitedEditionName. */
+export function subEditionName(sub: {
+  name?: string | null;
+  limited_state?: { name: string } | null;
+  impression_label?: string | null;
+}) {
+  return limitedEditionName(sub.limited_state?.name, sub.impression_label ?? null, sub.name);
+}
+
+/**
+ * Print run of a limited edition as text (DESIGN.md §7, Onbekende oplage): "Edition of 26"; without a count
+ * the count note ("20 copies together with the Signed First Edition"); null without both.
+ */
+export function copiesText(sub: { limited_edition_count: number | null; count_note?: string | null }) {
+  if (sub.limited_edition_count) return `Edition of ${sub.limited_edition_count.toLocaleString("en-US")}`;
+  return clean(sub.count_note);
+}
+
+/** The count note when there is no count (it then stands in for the number), else null. */
+export function countNoteOnly(sub: { limited_edition_count: number | null; count_note?: string | null }) {
+  return sub.limited_edition_count ? null : clean(sub.count_note);
 }
 
 const ORDINAL =
@@ -151,10 +191,10 @@ export function toLimitedCards(subs: EditionSubRow[], editionTitle: string): Lim
     .sort((a, b) => (a.limited_state?.sort_order ?? 999) - (b.limited_state?.sort_order ?? 999) || a.id - b.id)
     .map((s) => ({
       id: s.id,
-      name: limitedEditionName(s.limited_state?.name, s.impression_label),
-      copies: s.limited_edition_count ? `Edition of ${s.limited_edition_count.toLocaleString("en-US")}` : null,
+      name: subEditionName(s),
+      copies: copiesText(s),
       description: s.impression_label?.replace(/\s+/g, " ").trim() || null,
-      photos: toPhotos(s.photos, `${editionTitle}, ${limitedEditionName(s.limited_state?.name, s.impression_label)}`),
+      photos: toPhotos(s.photos, `${editionTitle}, ${subEditionName(s)}`),
       href: `/sub-editions/${s.id}`,
     }));
 }

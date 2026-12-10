@@ -108,7 +108,7 @@ export type EditionSearchRow = {
   illustrators: string[];
   authors: string[];
   workTitles: string[];
-  /** The edition itself or one of its sub-editions is limited. */
+  /** At least one of its sub-editions is limited, or (temporarily) the edition itself; see getEditionIndex. */
   limited: boolean;
   slipcase: boolean;
   /** The edition or one of its sub-editions has a photo. */

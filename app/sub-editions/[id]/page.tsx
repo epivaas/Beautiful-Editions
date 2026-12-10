@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getVariantPage } from "@/app/lib/editionPageQuery";
-import { contributorsByRole, limitedEditionName, toLimitedCards, worksOf } from "@/app/lib/editionPage";
+import { contributorsByRole, countNoteOnly, subEditionName, toLimitedCards, worksOf } from "@/app/lib/editionPage";
 import { variantChips, variantFacts } from "@/app/lib/variantPage";
 import { editionPlace, includesOf, subEditionPlace, toPhotos } from "@/app/lib/titlePage";
+import { uniqueSources } from "@/app/lib/photos";
 import YellowBand from "@/components/YellowBand";
 import PhotoMosaic from "@/components/PhotoMosaic";
 import PhotoLightbox from "@/components/PhotoLightbox";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const id = parseId((await params).id);
   const page = id ? await getVariantPage(id) : null;
   if (!page) return { title: "Limited edition not found · Shelfhound" };
-  const name = limitedEditionName(page.sub.limited_state?.name, page.sub.impression_label);
+  const name = subEditionName(page.sub);
   return { title: [name, page.edition.title, "Shelfhound"].join(" · ") };
 }
 
@@ -49,7 +50,7 @@ export default async function VariantPage({ params }: PageProps) {
   // A printing has no page of its own: it lives in the edition's printings table
   if (!sub.is_limited_edition) redirect(`/edition/${edition.id}#printings`);
 
-  const name = limitedEditionName(sub.limited_state?.name, sub.impression_label);
+  const name = subEditionName(sub);
   const works = worksOf(edition);
   const current = works[0] ?? null;
   const authors = [
@@ -62,14 +63,17 @@ export default async function VariantPage({ params }: PageProps) {
   const chips = variantChips(subs, sub.id);
   const others = toLimitedCards(subs, edition.title).filter((card) => card.id !== sub.id);
   // The variant's own photos; without them the edition's own (not those of other variants)
-  const ownPhotos = toPhotos(sub.photos, `${edition.title}, ${name}`, subEditionPlace(edition, sub));
-  const photos = ownPhotos.length > 0 ? ownPhotos : toPhotos(edition.photos, edition.title, editionPlace(edition));
-  const editionPhotos = ownPhotos.length === 0 && photos.length > 0;
-  const facts = variantFacts(sub, edition);
-  const notes = [sub.impression_label, sub.details].filter((t): t is string => !!t?.trim());
-
-  // Some names in the database end with a space
   const publisherName = edition.publisher?.name.trim() || null;
+  const ownPhotos = toPhotos(sub.photos, `${edition.title}, ${name}`, subEditionPlace(edition, sub), publisherName);
+  const photos = ownPhotos.length > 0 ? ownPhotos : toPhotos(edition.photos, edition.title, editionPlace(edition), publisherName);
+  const editionPhotos = ownPhotos.length === 0 && photos.length > 0;
+  // Photo sources of this limited edition's own photos only, never those of the edition
+  const sources = uniqueSources(ownPhotos);
+  const facts = variantFacts(sub, edition);
+  const notes = [sub.impression_label, sub.details, sub.notes].filter((t): t is string => !!t?.trim());
+  // Without a print run, the count note stands in for the number (DESIGN.md §7, Onbekende oplage)
+  const countNote = countNoteOnly(sub);
+
   const editionLabel = [publisherName, edition.publication_year].filter(Boolean).join(", ") || edition.title;
 
   return (
@@ -107,7 +111,9 @@ export default async function VariantPage({ params }: PageProps) {
           count={
             sub.limited_edition_count
               ? { label: "Edition of", value: sub.limited_edition_count.toLocaleString("en-US"), labelPosition: "above" }
-              : "empty"
+              : countNote
+                ? { label: "Copies", value: null, note: countNote, labelPosition: "above" }
+                : "empty"
           }
         >
           <EditionCredits authors={authors} translators={role("Translator")} illustrators={role("Illustrator")} />
@@ -135,6 +141,7 @@ export default async function VariantPage({ params }: PageProps) {
         <>
           <PhotoMosaic
             photos={photos}
+            sources={sources}
             note={editionPhotos ? "Photos of the edition" : undefined}
             allHref={current ? `/titles/${current.id}/photos?${editionPhotos ? `edition=${edition.id}` : `sub=${sub.id}`}` : undefined}
           />

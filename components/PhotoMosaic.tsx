@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import PhotoTile from "./PhotoTile";
+import PhotoSources from "./PhotoSources";
+import type { PhotoSource } from "@/app/lib/photos";
 
 type MosaicPhoto = { id: number; src: string; alt: string; credit: string | null };
 
@@ -10,6 +12,8 @@ type PhotoMosaicProps = {
   allHref?: string;
   /** Muted line under the heading, e.g. "Photos of the edition". */
   note?: ReactNode;
+  /** Sources shown under the photos (Fotobron); "+N more" leads to `allHref`. */
+  sources?: PhotoSource[];
 };
 
 const SMALL_SLOTS = 4;
@@ -23,7 +27,7 @@ function plural(n: number) {
  * up to four small ones; with more photos the last slot is a "+N" tile for the rest. Each photo opens the
  * lightbox on that photo; the "+N" tile opens the Photographs page.
  */
-export default function PhotoMosaic({ photos, allHref, note }: PhotoMosaicProps) {
+export default function PhotoMosaic({ photos, allHref, note, sources }: PhotoMosaicProps) {
   if (photos.length === 0) return null;
 
   const [large, ...rest] = photos;
@@ -87,6 +91,7 @@ export default function PhotoMosaic({ photos, allHref, note }: PhotoMosaicProps)
           </div>
         )}
       </div>
+      {sources && sources.length > 0 && <PhotoSources sources={sources} allHref={allHref} />}
     </section>
   );
 }

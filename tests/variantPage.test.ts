@@ -113,3 +113,46 @@ describe('variantChips', () => {
     expect(variantChips([subs[0], subs[2]], 3)).toEqual([]);
   });
 });
+
+describe('variant page with the new sub-edition fields', () => {
+  it('compares pages, printer and binder of the variant with the edition', () => {
+    const facts = variantFacts(sub(1, { pages_description: 'Pp. 400', printer: 'Gomer Press', binder: 'Smith Settle' }), edition);
+    const byLabel = Object.fromEntries(facts.map((f) => [f.label, f]));
+    expect(byLabel.Pages).toMatchObject({ value: 'Pp. 400', note: 'Edition: Pp. 388' });
+    expect(byLabel.Printer).toMatchObject({ value: 'Gomer Press', note: null });
+    expect(byLabel.Binder).toMatchObject({ value: 'Smith Settle', note: SAME_AS_EDITION });
+  });
+
+  it('without own values shows the edition values as before', () => {
+    const facts = variantFacts(sub(1), edition);
+    const byLabel = Object.fromEntries(facts.map((f) => [f.label, f]));
+    expect(byLabel.Pages).toMatchObject({ value: 'Pp. 388', note: SAME_AS_EDITION });
+    expect(byLabel.Printer).toBeUndefined();
+    expect(byLabel.Binder).toMatchObject({ value: 'Smith Settle', note: SAME_AS_EDITION });
+  });
+
+  it('shows the count note under Copies when there is no count, and nothing without both', () => {
+    const note = '20 copies together with the Signed First Edition';
+    expect(variantFacts(sub(1, { count_note: note }), edition).find((f) => f.label === 'Copies')?.value).toBe(note);
+    expect(variantFacts(sub(1, { limited_edition_count: 26, count_note: note }), edition).find((f) => f.label === 'Copies')?.value).toBe(
+      'Edition of 26'
+    );
+    expect(variantFacts(sub(1), edition).find((f) => f.label === 'Copies')).toBeUndefined();
+  });
+
+  it('uses the own name and the count note in the chips', () => {
+    const chips = variantChips(
+      [
+        sub(1, { limited_state: { name: 'Standard', sort_order: 60 }, name: 'Signed First Edition', count_note: '20 copies together with the Unsigned First Edition' }),
+        sub(2, { limited_state: { name: 'Deluxe', sort_order: 40 }, name: 'Deluxe Edition', limited_edition_count: 6 }),
+        sub(3, { limited_state: { name: 'Lettered', sort_order: 10 } }),
+      ],
+      2
+    );
+    expect(chips.map((c) => [c.name, c.count])).toEqual([
+      ['Lettered', undefined],
+      ['Deluxe', 6],
+      ['Signed First', '20 copies together with the Unsigned First Edition'],
+    ]);
+  });
+});

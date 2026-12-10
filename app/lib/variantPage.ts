@@ -1,6 +1,6 @@
 // Pure helpers for the variant page (/sub-editions/[id]): a limited sub-edition compared with its edition.
 // No Supabase import, so they can be unit tested.
-import { limitedEditionName, type EditionPageRow, type EditionSubRow } from "./editionPage";
+import { copiesText, countNoteOnly, subEditionName, type EditionPageRow, type EditionSubRow } from "./editionPage";
 
 export const SAME_AS_EDITION = "Same as edition";
 
@@ -45,14 +45,14 @@ export function variantFacts(sub: EditionSubRow, edition: EditionFields): Varian
   const url = clean(sub.publisher_url) ?? clean(edition.publisher_url);
 
   return [
-    own("Copies", sub.limited_edition_count ? `Edition of ${sub.limited_edition_count.toLocaleString("en-US")}` : null),
+    own("Copies", copiesText(sub)),
     own("Kind", sub.limited_state?.name),
     compared("Binding", sub.binding_type, edition.binding_type),
     compared("Format", sub.size_dimensions, edition.size_dimensions),
     compared("Typeface", sub.typeface, edition.typeface),
-    compared("Pages", null, edition.pages_description, true),
-    compared("Printer", null, edition.printer),
-    compared("Binder", null, edition.binder),
+    compared("Pages", sub.pages_description, edition.pages_description, true),
+    compared("Printer", sub.printer, edition.printer),
+    compared("Binder", sub.binder, edition.binder),
     // Catalogue number and ISBN belong to the variant itself: never taken over from the edition
     own("Catalogue no.", sub.catalogue_number, true),
     own("ISBN", sub.isbn, true),
@@ -69,9 +69,9 @@ export function limitedSubs(subs: EditionSubRow[]) {
     .sort((a, b) => (a.limited_state?.sort_order ?? 999) - (b.limited_state?.sort_order ?? 999) || a.id - b.id);
 }
 
-/** Short name for a chip: "Lettered", "Hyde", "Limited". */
-export function variantChipName(sub: Pick<EditionSubRow, "limited_state" | "impression_label">) {
-  return limitedEditionName(sub.limited_state?.name, sub.impression_label).replace(/\s+edition$/i, "");
+/** Short name for a chip: "Lettered", "Hyde", "Limited"; the own name without " Edition" when filled in. */
+export function variantChipName(sub: Pick<EditionSubRow, "limited_state" | "impression_label" | "name">) {
+  return subEditionName(sub).replace(/\s+edition$/i, "");
 }
 
 /** The variants of one edition as chips, the current one selected; none when there is only one. */
@@ -81,7 +81,8 @@ export function variantChips(subs: EditionSubRow[], currentId: number) {
   return limited.map((s) => ({
     id: s.id,
     name: variantChipName(s),
-    count: s.limited_edition_count ?? undefined,
+    // The count note stands in for an unknown count (DESIGN.md §7, Onbekende oplage)
+    count: s.limited_edition_count ?? countNoteOnly(s) ?? undefined,
     href: `/sub-editions/${s.id}`,
     selected: s.id === currentId,
   }));

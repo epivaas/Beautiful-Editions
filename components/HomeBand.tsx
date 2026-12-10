@@ -2,8 +2,8 @@ import Link from "next/link";
 import GloedBlock from "./GloedBlock";
 
 type HomeBandProps = {
-  /** "3,000+" */
-  editions: string;
+  /** "3,000+"; null when the count could not be fetched, then the Gloed block is left out */
+  editions: string | null;
 };
 
 /**
@@ -60,7 +60,7 @@ export default function HomeBand({ editions }: HomeBandProps) {
         </form>
       </div>
 
-      <GloedBlock size="compact" narrowNumber value={editions} label="editions" />
+      {editions !== null && <GloedBlock size="compact" narrowNumber value={editions} label="editions" />}
     </section>
   );
 }

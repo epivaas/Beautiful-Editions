@@ -1,7 +1,7 @@
 import { supabase } from "@/utils/supabase";
 import type { EditionPageRow, EditionSubRow } from "./editionPage";
 
-const PHOTO = "id, storage_path, caption, copyright_statement, is_main, sort_order";
+const PHOTO = "id, storage_path, caption, copyright_statement, is_main, sort_order, source_type, source, author";
 
 // One query with nested relations: the edition, its sub-editions, contributors and the titles it contains.
 const EDITION_SELECT = `
@@ -14,6 +14,7 @@ const EDITION_SELECT = `
   sub_editions (
     id, impression_label, sequence_number, catalogue_number, isbn, binding_type, size_dimensions, typeface,
     slipcase, dustjacket, clamshell, is_limited_edition, limited_edition_count, publisher_url, details,
+    name, count_note, pages_description, printer, binder, notes,
     limited_state:limited_states ( name, sort_order ),
     photos ( ${PHOTO} )
   ),

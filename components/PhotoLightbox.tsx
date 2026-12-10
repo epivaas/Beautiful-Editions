@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { TitlePhoto } from "@/app/lib/titlePage";
 import { neighbours } from "@/app/lib/photos";
+import { PhotoSourceLink } from "./PhotoSources";
 
 // A horizontal move of at least this many px is a swipe
 const SWIPE = 50;
@@ -200,6 +201,11 @@ export default function PhotoLightbox({ photos }: { photos: TitlePhoto[] }) {
           </div>
           <div className="flex min-w-0 flex-col gap-1 text-[13px] text-creme-gedempt sm:max-w-[45%] sm:text-right">
             {photo.credit && <span className="break-words">{photo.credit}</span>}
+            {photo.source && (
+              <span className="inline-flex min-h-11 items-center sm:block sm:min-h-0">
+                <PhotoSourceLink source={photo.source} />
+              </span>
+            )}
           </div>
         </div>
       </div>

@@ -17,7 +17,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
       <div role="alert" className="flex w-full max-w-[640px] flex-col items-start gap-3 rounded-card border-2 border-gloed bg-oppervlak p-6 md:p-8">
         <h1 className="m-0 text-[28px] leading-[34px]">Something went wrong on our side</h1>
         <p className="m-0 text-[15px] text-creme-gedempt">
-          This is not your fault. Try again in a few minutes. If it keeps failing, let us know.
+          This is not your fault. Try again in a moment. If it keeps failing, let us know.
         </p>
         <div className="flex flex-wrap items-center gap-4 pt-1">
           {/* retry() fetches and renders the segment again (Next 16; reset() would not re-fetch) */}

@@ -3,6 +3,7 @@ import {
   collectPhotos,
   countLine,
   filterByPublisher,
+  limitedKind,
   limitedLabel,
   publisherCounts,
   sortEditions,
@@ -153,7 +154,8 @@ describe('toEditionRow', () => {
       })
     );
     expect(row.printings).toBe(2);
-    expect(row.variants).toEqual(['Edition of 1,500', 'Edition of 26', 'Limited edition']);
+    // The edition's own flag and count (1,500) give no chip: limited editions come from the sub-editions
+    expect(row.variants).toEqual(['Edition of 26', 'Limited edition']);
   });
 
   it('lists illustrators only, once each, and picks the main photo', () => {
@@ -295,5 +297,57 @@ describe('countLine', () => {
   it('leaves out zero parts', () => {
     expect(countLine(row(1, { printings: 3 }))).toBe('3 printings');
     expect(countLine(row(1))).toBe('');
+  });
+});
+
+describe('edition cards with own names and count notes', () => {
+  it('puts the count note in place of the number, and keeps the old labels without it', () => {
+    expect(limitedLabel('Standard', null, '20 copies together with the Signed First Edition')).toBe(
+      'Standard · 20 copies together with the Signed First Edition'
+    );
+    expect(limitedLabel(null, null, 'Limited to a 3-week ordering window')).toBe('Limited to a 3-week ordering window');
+    expect(limitedLabel('Lettered', 26, 'ignored')).toBe('Lettered · 26');
+    expect(limitedLabel('Lettered', null)).toBe('Lettered');
+    expect(limitedLabel(null, null)).toBe('Limited edition');
+  });
+
+  it('uses the own name without " Edition" as the kind on the chip', () => {
+    expect(limitedKind({ name: 'Hyde Edition', limited_state: { name: 'Named Edition' } })).toBe('Hyde');
+    expect(limitedKind({ name: 'Standard Edition (Black)' })).toBe('Standard Edition (Black)');
+    expect(limitedKind({ name: null, limited_state: { name: 'Numbered' } })).toBe('Numbered');
+  });
+
+  it('builds the chips from the sub-editions only, never from the edition flag', () => {
+    const row = toEditionRow(
+      edition(1, {
+        is_limited_edition: true,
+        limited_edition_count: 26,
+        sub_editions: [
+          { id: 1, is_limited_edition: true, limited_edition_count: 6, name: 'Deluxe Edition', limited_state: { name: 'Deluxe', sort_order: 40 }, photos: [] },
+          {
+            id: 2,
+            is_limited_edition: true,
+            limited_edition_count: null,
+            name: 'Signed First Edition',
+            count_note: '20 copies together with the Unsigned First Edition',
+            limited_state: { name: 'Standard', sort_order: 60 },
+            photos: [],
+          },
+        ],
+      })
+    );
+    expect(row.variants).toEqual(['Deluxe · 6', 'Signed First · 20 copies together with the Unsigned First Edition']);
+    expect(toEditionRow(edition(2, { is_limited_edition: true, limited_edition_count: 300 })).variants).toEqual([]);
+  });
+
+  it('names a limited edition photo by its own name', () => {
+    const photos = collectPhotos([
+      edition(1, {
+        sub_editions: [
+          { id: 9, is_limited_edition: true, limited_edition_count: null, name: 'Hyde Edition', photos: [photo(1)] },
+        ],
+      }),
+    ]);
+    expect(photos[0].place?.label).toContain('Hyde Edition');
   });
 });

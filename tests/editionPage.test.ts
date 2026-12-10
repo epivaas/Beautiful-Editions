@@ -3,8 +3,11 @@ import {
   bandCounts,
   containsTitles,
   contributorsByRole,
+  copiesText,
+  countNoteOnly,
   limitedEditionName,
   parsePrinting,
+  subEditionName,
   toLimitedCards,
   toPrintingRow,
   toPrintingRows,
@@ -198,5 +201,48 @@ describe('contributorsByRole', () => {
     expect(role('Illustrator')).toEqual(['Doré, Gustave']);
     expect(role('Translator')).toEqual(['Fagles, Robert']);
     expect(role('Editor')).toEqual([]);
+  });
+});
+
+describe('own name and count note of a limited edition (sub_editions.name, count_note)', () => {
+  it('uses the own name when filled in, otherwise the derived name as before', () => {
+    expect(limitedEditionName('Standard', null, 'Unsigned First Edition')).toBe('Unsigned First Edition');
+    expect(limitedEditionName('Named Edition', 'Hyde Edition: black paper', '  ')).toBe('Hyde Edition');
+    expect(limitedEditionName('Lettered', null, null)).toBe('Lettered edition');
+    expect(limitedEditionName(null, null)).toBe('Limited edition');
+    expect(subEditionName({ name: 'Signed First Edition', limited_state: { name: 'Standard' } })).toBe('Signed First Edition');
+    expect(subEditionName({ limited_state: { name: 'Numbered' } })).toBe('Numbered edition');
+  });
+
+  it('gives "Edition of N", else the count note, else nothing', () => {
+    expect(copiesText({ limited_edition_count: 26, count_note: 'ignored' })).toBe('Edition of 26');
+    expect(copiesText({ limited_edition_count: null, count_note: '20 copies together with the Signed First Edition' })).toBe(
+      '20 copies together with the Signed First Edition'
+    );
+    expect(copiesText({ limited_edition_count: null, count_note: ' ' })).toBeNull();
+    expect(copiesText({ limited_edition_count: null })).toBeNull();
+    expect(countNoteOnly({ limited_edition_count: 6, count_note: 'x' })).toBeNull();
+  });
+
+  it('shows the own name and the count note on the cards; empty fields look as before', () => {
+    const cards = toLimitedCards(
+      [
+        sub(1, { is_limited_edition: true, limited_edition_count: null, limited_state: { name: 'Standard', sort_order: 60 } }),
+        sub(2, {
+          is_limited_edition: true,
+          limited_edition_count: null,
+          limited_state: { name: 'Standard', sort_order: 60 },
+          name: 'Unsigned First Edition',
+          count_note: '20 copies together with the Signed First Edition',
+        }),
+        sub(3, { is_limited_edition: true, limited_edition_count: 6, limited_state: { name: 'Deluxe', sort_order: 40 }, name: 'Deluxe Edition', count_note: 'not shown' }),
+      ],
+      'Ready Player One'
+    );
+    expect(cards.map((c) => [c.name, c.copies])).toEqual([
+      ['Deluxe Edition', 'Edition of 6'],
+      ['Standard edition', null],
+      ['Unsigned First Edition', '20 copies together with the Signed First Edition'],
+    ]);
   });
 });

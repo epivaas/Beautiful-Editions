@@ -1,7 +1,8 @@
 // Pure helpers for the title page (/titles/[id]). No Supabase import, so they can be unit tested.
 import { getPhotoUrl } from "./editionUtils";
 // Only functions cross this (circular) import, and only at call time
-import { limitedEditionName, parsePrinting } from "./editionPage";
+import { countNoteOnly, parsePrinting, subEditionName } from "./editionPage";
+import { photoSource, type PhotoSource } from "./photos";
 
 export type TitlePhotoRow = {
   id: number;
@@ -10,6 +11,12 @@ export type TitlePhotoRow = {
   copyright_statement: string | null;
   is_main: boolean | null;
   sort_order: number;
+  /** Self Made, Publisher's Site, Community Site, Commercial or Other (see photoSource). */
+  source_type?: string | null;
+  /** Link to the source, a full http(s) URL. */
+  source?: string | null;
+  /** Name of the maker or the shop. */
+  author?: string | null;
 };
 
 export type TitleSubEditionRow = {
@@ -20,6 +27,10 @@ export type TitleSubEditionRow = {
   limited_state?: { name: string; sort_order: number } | null;
   /** Description of the sub-edition: the name of a Named Edition or a printing ("Second printing: 2004"). */
   impression_label?: string | null;
+  /** The publisher's own name for a limited edition ("Hyde Edition"); empty falls back to the kind. */
+  name?: string | null;
+  /** Shown instead of a number when limited_edition_count is unknown. */
+  count_note?: string | null;
   photos: TitlePhotoRow[] | null;
 };
 
@@ -65,15 +76,18 @@ export type TitlePhoto = {
   /** Source and rights in one line (photos.copyright_statement): the © button and the lightbox. */
   credit: string | null;
   place: PhotoPlace | null;
+  /** Link to where the photo comes from (Fotobron), for the line under the photos and the lightbox. */
+  source: PhotoSource | null;
 };
 
-function toPhoto(photo: TitlePhotoRow, alt: string, place: PhotoPlace | null): TitlePhoto {
+function toPhoto(photo: TitlePhotoRow, alt: string, place: PhotoPlace | null, publisherName?: string | null): TitlePhoto {
   return {
     id: photo.id,
     src: getPhotoUrl(photo.storage_path),
     alt,
     credit: photo.copyright_statement,
     place,
+    source: photoSource(photo, publisherName),
   };
 }
 
@@ -85,10 +99,16 @@ export function editionPlaceLabel(edition: { title: string; publication_year: nu
 /** Where a sub-edition's photo belongs: a limited edition has its own page, a printing lives on the edition page. */
 export function subEditionPlace(
   edition: { id: number; title: string; publication_year: number | null; publisher: { name: string } | null },
-  sub: { id: number; is_limited_edition: boolean | null; limited_state?: { name: string } | null; impression_label?: string | null }
+  sub: {
+    id: number;
+    is_limited_edition: boolean | null;
+    limited_state?: { name: string } | null;
+    impression_label?: string | null;
+    name?: string | null;
+  }
 ): PhotoPlace {
   const name = sub.is_limited_edition
-    ? limitedEditionName(sub.limited_state?.name, sub.impression_label ?? null)
+    ? subEditionName(sub)
     : parsePrinting(sub.impression_label ?? null).name || "Printing";
   return {
     label: `${editionPlaceLabel(edition)} · ${name}`,
@@ -157,17 +177,25 @@ function photoAlt(photo: TitlePhotoRow, edition: TitleEditionRow) {
   return photo.caption || [edition.title, edition.publisher?.name].filter(Boolean).join(", ");
 }
 
-/** All photos of the editions and their sub-editions: main photos first, then newest edition, then sort order. */
-/** Photos of one (sub-)edition: main photo first, then sort order. Alt text is the caption or `fallbackAlt`. */
-export function toPhotos(rows: TitlePhotoRow[] | null, fallbackAlt: string, place: PhotoPlace | null = null): TitlePhoto[] {
+/**
+ * Photos of one (sub-)edition: main photo first, then sort order. Alt text is the caption or `fallbackAlt`;
+ * `publisherName` is the name in "photos from {publisher}".
+ */
+export function toPhotos(
+  rows: TitlePhotoRow[] | null,
+  fallbackAlt: string,
+  place: PhotoPlace | null = null,
+  publisherName: string | null = null
+): TitlePhoto[] {
   return [...(rows ?? [])]
     .sort(
       (a, b) =>
         Number(Boolean(b.is_main)) - Number(Boolean(a.is_main)) || a.sort_order - b.sort_order || a.id - b.id
     )
-    .map((photo) => toPhoto(photo, photo.caption || fallbackAlt, place));
+    .map((photo) => toPhoto(photo, photo.caption || fallbackAlt, place, publisherName));
 }
 
+/** All photos of the editions and their sub-editions: main photos first, then newest edition, then sort order. */
 export function collectPhotos(editions: TitleEditionRow[]): TitlePhoto[] {
   const rows = editions.flatMap((edition) => [
     ...(edition.photos || []).map((photo) => ({ photo, edition, place: editionPlace(edition) })),
@@ -184,17 +212,25 @@ export function collectPhotos(editions: TitleEditionRow[]): TitlePhoto[] {
         a.photo.sort_order - b.photo.sort_order ||
         a.photo.id - b.photo.id
     )
-    .map(({ photo, edition, place }) => toPhoto(photo, photoAlt(photo, edition), place));
+    .map(({ photo, edition, place }) => toPhoto(photo, photoAlt(photo, edition), place, edition.publisher?.name));
 }
 
 /**
  * Label of a limited (sub-)edition: "Lettered · 26", or just "Lettered" without a count.
- * Without a known kind it falls back to "Edition of 26" / "Limited edition".
+ * Without a known kind it falls back to "Edition of 26" / "Limited edition". Without a count, a count note
+ * stands in for the number (DESIGN.md §7, Onbekende oplage): "Standard · 20 copies together with ...".
  */
-export function limitedLabel(kind: string | null | undefined, count: number | null) {
-  const n = count ? count.toLocaleString("en-US") : null;
+export function limitedLabel(kind: string | null | undefined, count: number | null, countNote?: string | null) {
+  const n = count ? count.toLocaleString("en-US") : countNote?.replace(/\s+/g, " ").trim() || null;
   if (kind) return n ? `${kind} · ${n}` : kind;
-  return n ? `Edition of ${n}` : "Limited edition";
+  if (n) return count ? `Edition of ${n}` : n;
+  return "Limited edition";
+}
+
+/** Short name of a limited edition for chips: the own name without " Edition" ("Hyde"), else the kind. */
+export function limitedKind(sub: { name?: string | null; limited_state?: { name: string } | null }) {
+  const own = sub.name?.replace(/\s+/g, " ").trim();
+  return own ? own.replace(/\s+edition$/i, "") : sub.limited_state?.name;
 }
 
 export type IncludesFlags = {
@@ -220,11 +256,8 @@ export function toEditionRow(edition: TitleEditionRow, currentWorkId?: number): 
   const limitedSubs = subs
     .filter((s) => s.is_limited_edition)
     .sort((a, b) => (a.limited_state?.sort_order ?? 999) - (b.limited_state?.sort_order ?? 999) || a.id - b.id);
-  const variants = [
-    // An edition that is itself limited has no kind of its own (limited_states is on sub_editions)
-    ...(edition.is_limited_edition ? [limitedLabel(null, edition.limited_edition_count)] : []),
-    ...limitedSubs.map((s) => limitedLabel(s.limited_state?.name, s.limited_edition_count)),
-  ];
+  // Limited editions come from the sub-editions only; the edition's own flag and count are not shown
+  const variants = limitedSubs.map((s) => limitedLabel(limitedKind(s), s.limited_edition_count, countNoteOnly(s)));
   const photos = collectPhotos([edition]);
   const uniqueVariants = unique(variants);
   const note = edition.notes?.replace(/\s+/g, " ").trim() || null;

@@ -6,6 +6,26 @@ import { sortableYear, yearSpan } from "./overview";
 // The lists change rarely; cache them for an hour so a page view doesn't fetch thousands of rows.
 const REVALIDATE = 3600;
 
+/**
+ * A failed query is logged with its name and table and then thrown: unstable_cache only stores what
+ * resolves, so a Supabase error is never cached as an empty list for an hour. Overview pages show
+ * app/error.tsx; pages where a list only feeds one block use orNull.
+ */
+export function failQuery(query: string, table: string, error: { message: string; code?: string }): never {
+  console.error(`[overview] ${query} failed on ${table}:`, error.code ?? "", error.message);
+  throw new Error(`${query} failed on ${table}`);
+}
+
+/** For a block that depends on a list: null when it failed, so only that block is left out. */
+export async function orNull<T>(promise: Promise<T>): Promise<T | null> {
+  try {
+    return await promise;
+  } catch (error) {
+    console.error("[overview] block left out:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
 export type TitleListRow = {
   id: number;
   title: string;
@@ -53,10 +73,7 @@ export const getTitleList = unstable_cache(
         )
         .order("id", { ascending: true })
     );
-    if (error) {
-      console.error("Error fetching title list:", error);
-      return [];
-    }
+    if (error) failQuery("getTitleList", "works", error);
     return (data as unknown as WorkQueryRow[]).map((w) => ({
       id: w.id,
       title: w.original_title,
@@ -86,10 +103,7 @@ export const getAuthorList = unstable_cache(
         .select("id, name, work_authors ( work:works ( id, work_editions ( edition_id ) ) )")
         .order("id", { ascending: true })
     );
-    if (error) {
-      console.error("Error fetching author list:", error);
-      return [];
-    }
+    if (error) failQuery("getAuthorList", "authors", error);
     return (data as unknown as AuthorQueryRow[]).map((a) => {
       const works = (a.work_authors ?? []).map((wa) => wa.work).filter((w) => w !== null);
       return {
@@ -121,7 +135,7 @@ async function getEditionAggregates() {
       .select("id, publisher_id, series_id, publication_year, work_editions ( work_id )")
       .order("id", { ascending: true })
   );
-  if (error) console.error("Error fetching editions for overviews:", error);
+  if (error) failQuery("getEditionAggregates", "editions", error);
 
   const tally = (key: "publisher_id" | "series_id") => {
     const map = new Map<number, { editions: number; works: Set<number>; years: (number | null)[] }>();
@@ -161,7 +175,7 @@ async function getLimitedByPublisher() {
       .eq("is_limited_edition", true)
       .order("id", { ascending: true })
   );
-  if (error) console.error("Error fetching limited sub-editions:", error);
+  if (error) failQuery("getLimitedByPublisher", "sub_editions", error);
   const counts = new Map<number, number>();
   for (const row of (data as unknown as { edition: { publisher_id: number } | null }[]) ?? []) {
     const id = row.edition?.publisher_id;
@@ -177,10 +191,7 @@ export const getPublisherList = unstable_cache(
       getEditionAggregates(),
       getLimitedByPublisher(),
     ]);
-    if (error) {
-      console.error("Error fetching publishers:", error);
-      return [];
-    }
+    if (error) failQuery("getPublisherList", "publishers", error);
     return (data ?? []).map((p) => ({
       id: p.id,
       name: p.name.trim(),
@@ -199,10 +210,7 @@ export const getSeriesList = unstable_cache(
       supabase.from("series").select("id, name, publisher:publishers ( id, name )").order("id", { ascending: true }),
       getEditionAggregates(),
     ]);
-    if (error) {
-      console.error("Error fetching series:", error);
-      return [];
-    }
+    if (error) failQuery("getSeriesList", "series", error);
     return (data as unknown as { id: number; name: string; publisher: { id: number; name: string } | null }[]).map((s) => ({
       id: s.id,
       name: s.name.trim(),

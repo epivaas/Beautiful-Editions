@@ -12,6 +12,7 @@ import {
   worksOf,
 } from "@/app/lib/editionPage";
 import { collectPhotos, includesOf } from "@/app/lib/titlePage";
+import { uniqueSources } from "@/app/lib/photos";
 import YellowBand from "@/components/YellowBand";
 import PhotoMosaic from "@/components/PhotoMosaic";
 import PhotoLightbox from "@/components/PhotoLightbox";
@@ -63,6 +64,10 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
   const printings = toPrintingRows(subs, edition.title);
   // All photos of the edition and its sub-editions, main photo first
   const photos = collectPhotos([{ ...edition, edition_contributors: null }]);
+  // Photo sources of the edition's own photos and its printings (they have no page of their own);
+  // limited editions show their sources on their own page
+  const limitedIds = new Set(subs.filter((s) => s.is_limited_edition).map((s) => s.id));
+  const sources = uniqueSources(photos.filter((p) => p.place?.subEditionId == null || !limitedIds.has(p.place.subEditionId)));
   const includes = includesOf(edition);
   const counts = bandCounts({
     titles: works.length,
@@ -134,7 +139,11 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
 
       {photos.length > 0 && (
         <>
-          <PhotoMosaic photos={photos} allHref={current ? `/titles/${current.id}/photos?edition=${edition.id}` : undefined} />
+          <PhotoMosaic
+            photos={photos}
+            sources={sources}
+            allHref={current ? `/titles/${current.id}/photos?edition=${edition.id}` : undefined}
+          />
           <Suspense fallback={null}>
             <PhotoLightbox photos={photos} />
           </Suspense>

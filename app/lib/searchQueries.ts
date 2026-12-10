@@ -88,7 +88,10 @@ export const getEditionIndex = unstable_cache(
           ...new Set(works.flatMap((w) => (w?.work_authors ?? []).map((wa) => wa.author?.name.trim()).filter((n): n is string => !!n))),
         ],
         workTitles: works.flatMap((w) => [w?.original_title, w?.english_title].filter((t): t is string => !!t)),
-        limited: Boolean(e.is_limited_edition) || limitedEditions.has(e.id),
+        // Limited when at least one sub-edition is limited.
+        // TEMPORARY: "|| e.is_limited_edition" keeps the 66 Folio editions that are limited but have no sub-edition
+        // yet; remove it once they are corrected (docs/design/voorstel-datacorrectie-edities.md §7).
+        limited: limitedEditions.has(e.id) || Boolean(e.is_limited_edition),
         slipcase: Boolean(e.slipcase),
         hasPhotos: photographed.has(e.id),
       };

@@ -5,6 +5,7 @@ import FactGrid from "@/components/FactGrid";
 import NoteText from "@/components/NoteText";
 import { IncludesChip, VariantLabel } from "@/components/Chip";
 import { getAboutCounts } from "@/app/lib/aboutQueries";
+import { orNull } from "@/app/lib/overviewQueries";
 import { roundedCount } from "@/app/lib/home";
 import { ABOUT_INTRO, COLOPHON, FAQ, SPOTTED_AN_ERROR, TERMS, WHAT_IT_IS } from "./content";
 
@@ -23,7 +24,8 @@ function Heading({ id, children }: { id: string; children: string }) {
  * "Spotted an error?" and the colophon. The texts live in ./content.ts.
  */
 export default async function AboutPage() {
-  const counts = await getAboutCounts();
+  // Without the counts only "In numbers" is left out
+  const counts = await orNull(getAboutCounts());
 
   return (
     <div className="flex flex-col gap-14">
@@ -34,17 +36,19 @@ export default async function AboutPage() {
         <NoteText texts={WHAT_IT_IS} />
       </section>
 
-      <section aria-labelledby="numbers" className="flex flex-col gap-4">
-        <Heading id="numbers">In numbers</Heading>
-        <FactGrid
-          items={[
-            { label: "Titles", value: roundedCount(counts.titles), mono: true },
-            { label: "Authors", value: roundedCount(counts.authors), mono: true },
-            { label: "Editions", value: roundedCount(counts.editions), mono: true },
-            { label: "Photographs", value: roundedCount(counts.photographs), mono: true },
-          ]}
-        />
-      </section>
+      {counts && (
+        <section aria-labelledby="numbers" className="flex flex-col gap-4">
+          <Heading id="numbers">In numbers</Heading>
+          <FactGrid
+            items={[
+              { label: "Titles", value: roundedCount(counts.titles), mono: true },
+              { label: "Authors", value: roundedCount(counts.authors), mono: true },
+              { label: "Editions", value: roundedCount(counts.editions), mono: true },
+              { label: "Photographs", value: roundedCount(counts.photographs), mono: true },
+            ]}
+          />
+        </section>
+      )}
 
       <section aria-labelledby="read" className="flex flex-col gap-4">
         <Heading id="read">How to read the data</Heading>
