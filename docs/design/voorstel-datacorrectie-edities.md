@@ -74,7 +74,7 @@ De pagina's tonen `name` waar ze is ingevuld en vallen anders terug op de huidig
 
 De proef is niet optioneel.
 
-**Status (2026-12-11): Curious King is klaar.** Alle 15 groepen (CK-001 t/m CK-015) zijn doorgevoerd met `datacorrectie-curious-king.sql`, in vier porties na een droogloop per portie, met alle controles op `ok`. De back-uptabellen `datacorrectie_ck_*` bestaan nog en blijven bestaan tot Eric ze opruimt. Lessen voor de volgende uitgevers:
+**Status (2026-12-10): Curious King is klaar.** Alle 15 groepen (CK-001 t/m CK-015) zijn doorgevoerd met `datacorrectie-curious-king.sql`, in vier porties na een droogloop per portie, met alle controles op `ok`. De back-uptabellen `datacorrectie_ck_*` bestaan nog en blijven bestaan tot Eric ze opruimt. Lessen voor de volgende uitgevers:
 
 - De SQL-editor van Supabase breekt na ongeveer een minuut af ("upstream timeout"). Verwerk daarom maximaal vier groepen per run (Curious King: 14 groepen in één keer lukte niet). Het script is per editie onafhankelijk, dus porties kunnen elk afzonderlijk als droogloop en daarna als commit draaien, in elke volgorde.
 - Bij een groot aantal groepen (Suntup: 96) vraagt dat om een script dat de edities in porties aanpakt of sneller wordt gemaakt, bijvoorbeeld met `union all` in plaats van `or` bij de foto's en door de stand eenmaal op te slaan.
