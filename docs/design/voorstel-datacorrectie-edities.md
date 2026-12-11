@@ -89,6 +89,11 @@ De proef is niet optioneel.
 - Lees de `notes` van de editie naast de gokken: bij S217 zei de droogloop "Artist" (stofomslag), de notes "The Numbered Edition (250 copies". Een controle van alle Suntup-notes vond verder geen tegenspraak (224 van 225 treffers klopten).
 - Na de correctie kan de editiepagina de soort tonen; ze sorteert de limited editions op `limited_states.sort_order` (Lettered, Roman Numeral, Numbered, Artist, ...).
 
+**Status (2026-12-11): Folio, eerste ronde (patroon B) is klaar.** 14 groepen (FS-001, FS-002, FS-005, FS-007 t/m FS-014, FS-016 t/m FS-018) met `datacorrectie-folio-01.sql` t/m `-03.sql` uit `scripts/genereer-patroon-b.mjs`: proef FS-013 Neuromancer, daarna 10 en 3 groepen, elk eerst als droogloop, met alle controles op `ok`. Vooraf liep `datacorrectie-schema-folio.sql` (`edition_redirects`, commentaar op `sub_editions.publication_year`) en ging de code live die een opgeheven editie met een 308 doorstuurt en het eigen jaar van een limited op haar kaart toont. Resultaat: 14 limited editierijen opgeheven, elk met een doorverwijzing naar de gewone editie (oud catalogusnummer bewaard); hun 28 limited subedities staan onder de gewone editie, met de velden van de opgeheven rij en hun eigen jaar; S7886 is Numbered, S7914 Artist; de notes staan op de Numbered (bij FS-007 en FS-008 op de Artist); de 21 eigen foto's van FS-009 en FS-010 staan op de Numbered; E1755 kreeg taal English en E4192 bijdrager Beagle. Geen foto zonder eigenaar. De back-uptabellen `datacorrectie_fs_*` blijven bestaan tot Eric ze opruimt. Nog open voor Folio: FS-003 en FS-004 (eigen script, `folio-apart-beoordelen.md`), de zinnen in de notes voor FS-006 en FS-015, en de ronde van de 47 en de 66 (met E4131 en E3861). Lessen:
+
+- Een back-uprij met de hele oorspronkelijke rij in één kolom (`r`) maakt het herstel van een verwijderde rij eenvoudig: `insert ... overriding system value select (r).*`.
+- De verwachte toestand vooraf berekenen (`fs_doel_sub`) en na de wijziging vergelijken, maakt de controles kort en exact. In PGlite getest met drie gesaboteerde scripts: elke afwijking hield de commit tegen.
+
 ## 5. Regels voor alle scripts
 
 **Catalogusnummers worden nooit hernummerd of verwijderd.** Een catalogusnummer is een identificatie, geen volgnummer.

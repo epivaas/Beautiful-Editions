@@ -1,5 +1,7 @@
 # Folio, patroon B: onderzoek en scriptontwerp
 
+**Status (2026-12-11): de eerste ronde is doorgevoerd** (porties 01 t/m 03, alle controles ok; live nagekeken).
+
 Eerste Folio-ronde: **FS-001, FS-002, FS-005, FS-007 t/m FS-014 en FS-016 t/m FS-018 (14 groepen)**; in het
 csv `ronde = 1`. FS-003, FS-004 en FS-015 staan in `folio-apart-beoordelen.md` (`ronde = apart`); FS-006
 blijft twee edities en is uit het csv gehaald. De stand is op 2026-12-11 via de API gelezen (alleen lezen).
@@ -202,8 +204,8 @@ verdwijnen de back-uprijen van die groepen, zodat de correctie opnieuw kan.
 |---|---|---|
 | 0 | Eric | `datacorrectie-schema-folio.sql` draaien |
 | 1 | Eric | code (doorverwijzing en jaar) nakijken, committen en deployen; `/edition/1` moet gewoon werken |
-| 2 | Eric | **portie 01 = FS-013 Neuromancer** (proef): droogloop, commit; nakijken |
-| 3 | Eric | portie 02 (10 groepen) en 03 (3 groepen), elk eerst als droogloop |
+| 2 | Eric | **portie 01 = FS-013 Neuromancer** (proef): droogloop, commit; nakijken — gedaan |
+| 3 | Eric | portie 02 (10 groepen) en 03 (3 groepen), elk eerst als droogloop — gedaan |
 | 4 | Claude + Eric | FS-003 en FS-004 als eigen script (`folio-apart-beoordelen.md`) |
 
 FS-013 is een goede proef: C heeft printings en eigen foto's, L heeft twee limited subs met foto's, geen
