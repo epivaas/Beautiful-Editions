@@ -39,7 +39,14 @@ begin;
 create temp table am_param (edition_id int primary key) on commit drop;
 
 insert into am_param (edition_id) values
-  (704)    -- AM-006
+  (699),   -- AM-001
+  (700),   -- AM-002
+  (701),   -- AM-003
+  (702),   -- AM-004
+  (703),   -- AM-005
+  (705),   -- AM-007
+  (706),   -- AM-008
+  (707)    -- AM-009
 ;
 
 -- 1b. Edities waar een afwijkende of ontbrekende oplage is toegestaan, omdat Eric heeft bepaald hoe het
