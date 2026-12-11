@@ -1,4 +1,4 @@
-# Folio: apart te beoordelen (FS-003, FS-004, FS-006, FS-015)
+# Folio: apart te beoordelen (FS-003, FS-004, FS-006, FS-015, Dune, The Four Gospels, Gatsby, Histories)
 
 Deze groepen gaan niet mee in de eerste ronde van patroon B (zie `folio-patroon-b-ontwerp.md`). Per groep
 staan hier de beslissing van Eric, de stand in de database (gelezen op 2026-12-11, alleen lezen) en een
@@ -147,3 +147,36 @@ de paginering verschilt (386 tegenover 397 pagina's tekst).
   number 2539; Folio 78)."
 
 **Vraag:** FS-015 ook uit het csv halen, zoals FS-006? Nu staat de groep er nog in met `ronde = apart`.
+
+---
+
+## Dune (E3920) en The Four Gospels (E3048): niet samenvoegen
+
+**Beslissing (Eric, 2026-12-11):** twee edities in beide gevallen, geen patroon B. De limited editierijen krijgen
+de behandeling van patroon A (vlag false, soort en naam op de subedities): groepen FA in het csv, `ronde = A`.
+
+| Rij | Jaar | Cat. | Wat |
+|---|---|---|---|
+| E3920 | 2020 | 2286 | limited Dune, **2 delen** in clamshell, 289 × 204 × 13–52 mm; "Based on the 2015 edition", twee platen toegevoegd |
+| E3598 | 2015 | 1968 | gewone uitgave, 1 deel, 252 × 176 × 47 mm |
+| E3048 | 2007 | 1422 | limited facsimile van de Golden Cockerel-uitgave (1931), 339 × 240 × 44 mm, met begeleidend deel |
+| E3803 | 2018 | 2172.0 | gewone uitgave, 298 × 226 × 32 mm, **nieuwe inleiding** (herinnering van Robert Gibbings); "Based on the limited edition of 2007" |
+
+**Waarom apart:** Dune is als limited in twee delen en in een groter formaat uitgegeven; The Four Gospels van 2018
+heeft een ander formaat en een nieuwe inleiding. "Based on" is hier geen "As item X but…": het boekontwerp verschilt.
+
+---
+
+## The Great Gatsby (E4145) en The Histories (E3939): apart, want geen "As catalogue number"-zin
+
+Eric: samenvoegen alleen als de notes van de gewone uitgave een "As catalogue number …"-zin hebben. Die ontbreekt
+bij beide; ze zeggen alleen:
+
+- E4189 (Gatsby, 2026, 2556): "Standard edition of the 2025 limited edition (catalogue number 2510)."
+- E4200 (Histories, 2026, 2567): "Standard edition of the 2020 limited edition (catalogue number 2305)." en "New edition."
+
+Beide staan niet in Folio 78 (dekking tot november 2025). Hun limited editierijen krijgen patroon A (FA-055 Gatsby,
+FA-037 Histories). **Vraag:** "Standard edition of the … limited edition" lijkt even sterk als "As item X but…";
+wil Eric ze later toch samenvoegen (dan als patroon B, na de A-porties terug te draaien voor die twee), of blijft het
+bij de regel?
+
