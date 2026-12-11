@@ -5,7 +5,7 @@
 -- alleen vlaggen, soort, naam en count_note veranderen (en, als het csv dat zegt, notes en foto's).
 --
 -- Gebruik (SQL-editor van Supabase, het hele script in één keer):
---   Dit is portie 8 van 11 (10 groepen). Blok 1 en blok 2 bevatten alleen
+--   Dit is portie 8 van 10 (12 groepen). Blok 1 en blok 2 bevatten alleen
 --   deze groepen; de volgende portie is datacorrectie-suntup-09.sql.
 --   1. Blok 1 is ingevuld; niets aanpassen (wil je minder groepen, schrap dan regels in blok 1).
 --   2. Droogloop: laat het einde zoals het is (blok A). Je krijgt een "fout" met het rapport:
@@ -36,7 +36,7 @@ begin;
 -- 1. Welke edities (de enige plek om in te vullen)
 --    Groepen in dit script (groep editie):
 --      SU-063 487, SU-064 488, SU-065 489, SU-066 490, SU-067 491, SU-068 492, SU-069 493, SU-070 494,
---      SU-071 495, SU-072 496
+--      SU-071 495, SU-072 496, SU-073 497, SU-074 498
 -- -----------------------------------------------------------------------------------------------------
 create temp table su_param (edition_id int primary key) on commit drop;
 
@@ -50,7 +50,9 @@ insert into su_param (edition_id) values
   (493),   -- SU-069
   (494),   -- SU-070
   (495),   -- SU-071
-  (496)    -- SU-072
+  (496),   -- SU-072
+  (497),   -- SU-073
+  (498)    -- SU-074
 ;
 
 -- 1b. Edities waar een afwijkende of ontbrekende oplage is toegestaan, omdat Eric heeft bepaald hoe het
@@ -81,7 +83,9 @@ insert into su_container values
   ('SU-069', 493, 276),
   ('SU-070', 494, 776),
   ('SU-071', 495, 281),
-  ('SU-072', 496, 776);
+  ('SU-072', 496, 776),
+  ('SU-073', 497, 1636),
+  ('SU-074', 498, 1326);
 
 create temp table su_sub (
   groep text, edition_id int, sub_edition_id int primary key, state text not null, name text not null, count_note text
@@ -113,7 +117,14 @@ insert into su_sub values
   ('SU-071', 495, 381, 'Roman Numeral', 'Roman Numeral Edition', null),
   ('SU-072', 496, 382, 'Numbered', 'Numbered Edition', null),
   ('SU-072', 496, 383, 'Artist', 'Artist Edition', null),
-  ('SU-072', 496, 384, 'Lettered', 'Lettered Edition', null);
+  ('SU-072', 496, 384, 'Lettered', 'Lettered Edition', null),
+  ('SU-073', 497, 385, 'Numbered', 'Numbered Edition', null),
+  ('SU-073', 497, 386, 'Artist', 'Artist Edition', null),
+  ('SU-073', 497, 387, 'Lettered', 'Lettered Edition', null),
+  ('SU-073', 497, 388, 'Roman Numeral', 'Roman Numeral Edition', null),
+  ('SU-074', 498, 389, 'Numbered', 'Numbered Edition', null),
+  ('SU-074', 498, 390, 'Artist', 'Artist Edition', null),
+  ('SU-074', 498, 391, 'Lettered', 'Lettered Edition', null);
 
 -- -----------------------------------------------------------------------------------------------------
 -- 3. Back-uptabellen (blijven bestaan na commit; het herstelscript gebruikt ze) en de rapporttabel.
@@ -147,8 +158,8 @@ begin
   if not exists (select 1 from su_param) then
     raise exception 'Geen edition-id''s in blok 1.';
   end if;
-  if (select count(*) from su_param) > 10 then
-    raise exception 'Meer dan 10 edities in blok 1: de SQL-editor breekt na een minuut af. Verdeel in porties.';
+  if (select count(*) from su_param) > 12 then
+    raise exception 'Meer dan 12 edities in blok 1: de SQL-editor breekt na een minuut af. Verdeel in porties.';
   end if;
 
   select id into uitgever_id from public.publishers where trim(name) = 'Suntup Editions';
