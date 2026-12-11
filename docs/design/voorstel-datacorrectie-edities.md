@@ -82,6 +82,13 @@ De proef is niet optioneel.
 - De `notes` en `impression_label` bevatten onderzoeksnotities en citaten van personen (bv. gebruikersnamen van Reddit) die op de pagina verschijnen. Dat is een aparte opruimronde met een eigen csv ter goedkeuring.
 - Het limited-filter bij zoeken heeft nog de tijdelijke "of editievlag" voor de 66 Folio-edities zonder subeditie; die vervalt na de Folio-correctie.
 
+**Status (2026-12-11): Amaranthine en Suntup zijn klaar.** Amaranthine (9 groepen) met `datacorrectie-amaranthine.sql`: proef op 704, daarna de andere acht. Suntup (96 groepen) met `datacorrectie-suntup-01.sql` t/m `-10.sql`: proef SU-002 en SU-039, daarna porties van 10 en de laatste drie van 12, elk eerst als droogloop, met alle controles op `ok`. Resultaat Suntup: 94 Numbered, 93 Lettered, 70 Artist, 7 Roman Numeral en 1 Classic Edition (S353, soort Artist). De beslissingen staan in `suntup-nakijken.md`. De back-uptabellen `datacorrectie_am_*` en `datacorrectie_su_*` blijven bestaan tot Eric ze opruimt. Lessen:
+
+- De scripts komen nu uit `scripts/genereer-patroon-a.mjs` en het csv. Met `--porties N` krijgt elke portie een eigen script met alleen haar gegevens; `--vanaf` en `--eerste` genereren de rest opnieuw zonder de porties die al gedraaid hebben te hernummeren.
+- Met `union all` bij de foto's en de stand eenmaal per run duurt een portie van 10 tot 12 groepen een paar seconden. De grens staat op 12 per run.
+- Lees de `notes` van de editie naast de gokken: bij S217 zei de droogloop "Artist" (stofomslag), de notes "The Numbered Edition (250 copies". Een controle van alle Suntup-notes vond verder geen tegenspraak (224 van 225 treffers klopten).
+- Na de correctie kan de editiepagina de soort tonen; ze sorteert de limited editions op `limited_states.sort_order` (Lettered, Roman Numeral, Numbered, Artist, ...).
+
 ## 5. Regels voor alle scripts
 
 **Catalogusnummers worden nooit hernummerd of verwijderd.** Een catalogusnummer is een identificatie, geen volgnummer.
