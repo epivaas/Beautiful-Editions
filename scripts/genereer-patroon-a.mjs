@@ -4,7 +4,7 @@
 // Gebruik:
 //   node scripts/genereer-patroon-a.mjs --uitgever "Amaranthine Books" --prefix am --bestand amaranthine
 //        [--groepen AM-006,AM-007 | --edities 704,705] [--csv pad] [--map docs/design]
-//        [--uitzondering 617,604] [--porties 10]
+//        [--uitzondering 617,604] [--porties 10 [--vanaf SU-063 --eerste 8]]
 //
 //   --uitgever     naam zoals in de kolom "uitgever" van het csv en in public.publishers
 //   --prefix       voorvoegsel van de back-uptabellen (datacorrectie_<prefix>_*) en de tijdelijke tabellen
@@ -15,10 +15,14 @@
 //                  portie volstaat het blok 1 aan te passen of opnieuw te genereren.
 //   --uitzondering edition-id's waar een afwijkende of ontbrekende oplage is toegestaan, bovenop wat uit het
 //                  csv volgt (zie oplageUitzonderingen hieronder).
-//   --porties N    schrijft per portie van N groepen (hoogstens 10) een eigen script met alleen de gegevens van
+//   --porties N    schrijft per portie van N groepen (hoogstens 12) een eigen script met alleen de gegevens van
 //                  die groepen: <map>/datacorrectie-<bestand>-01.sql, -02.sql, ... De groepen met proef = ja zijn
 //                  portie 01. Groepen die niet klaar zijn (onvolledige rij, oplage zonder besluit) blijven eruit
 //                  tot Eric beslist. Eén herstelscript voor alle porties. Niet samen met --groepen/--edities.
+//   --vanaf G      met --porties: alleen groep G en de groepen daarna (in csv-volgorde), bv. als de eerdere
+//                  porties al gedraaid hebben; de proef krijgt dan geen eigen portie.
+//   --eerste K     met --porties: nummer van de eerste portie (standaard 1), zodat de nieuwe bestanden
+//                  aansluiten op de porties die al gedraaid hebben.
 //
 // Er wordt niets in de database gedaan: het script schrijft alleen .sql-bestanden.
 
@@ -27,7 +31,9 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
-const MAX_GROEPEN_PER_RUN = 10;
+// Grens van de SQL-editor van Supabase (time-out na ongeveer een minuut). Een portie van 10 duurde in
+// de praktijk een paar seconden; 12 is ruim veilig. Een time-out draait alles terug.
+const MAX_GROEPEN_PER_RUN = 12;
 
 // ------------------------------------------------------------------------------------------------
 // csv
@@ -755,7 +761,7 @@ function main() {
     options: {
       uitgever: { type: 'string' }, prefix: { type: 'string' }, bestand: { type: 'string' },
       groepen: { type: 'string' }, edities: { type: 'string' }, uitzondering: { type: 'string' },
-      porties: { type: 'string' },
+      porties: { type: 'string' }, vanaf: { type: 'string' }, eerste: { type: 'string' },
       csv: { type: 'string', default: 'docs/design/datacorrectie-edities-voorstel.csv' },
       map: { type: 'string', default: 'docs/design' },
     },
@@ -819,17 +825,19 @@ export function deelVoorstel(v, groepen) {
 }
 
 // Verdeel de groepen die klaar zijn in porties: eerst de proef, daarna de rest per `n` in csv-volgorde.
-export function verdeelPorties(v, n) {
+export function verdeelPorties(v, n, vanaf = null) {
   if (!Number.isInteger(n) || n < 1 || n > MAX_GROEPEN_PER_RUN) {
     throw new Error(`--porties: een geheel getal van 1 tot ${MAX_GROEPEN_PER_RUN}.`);
   }
-  const klaar = v.groepen.filter((g) => !g.oplageProbleem);
+  const vanafOk = (g) => !vanaf || g.groep.localeCompare(vanaf, 'en', { numeric: true }) >= 0;
+  if (vanaf && !v.groepen.some((g) => g.groep === vanaf)) throw new Error(`--vanaf: groep ${vanaf} staat niet in het csv.`);
+  const klaar = v.groepen.filter((g) => !g.oplageProbleem && vanafOk(g));
   const wacht = [
     ...v.afgewezen.map((g) => ({ groep: g.groep, waarom: g.fouten.join(' ') })),
     ...v.groepen.filter((g) => g.oplageProbleem).map((g) => ({ groep: g.groep, waarom: `${g.groep}: oplage zonder besluit.` })),
   ].sort((x, y) => x.groep.localeCompare(y.groep, 'en', { numeric: true }));
-  const proef = klaar.filter((g) => g.container.proef === 'ja');
-  const rest = klaar.filter((g) => g.container.proef !== 'ja');
+  const proef = vanaf ? [] : klaar.filter((g) => g.container.proef === 'ja');
+  const rest = klaar.filter((g) => !proef.includes(g));
   const porties = [];
   for (let i = 0; i < proef.length; i += n) porties.push({ groepen: proef.slice(i, i + n), proef: true });
   for (let i = 0; i < rest.length; i += n) porties.push({ groepen: rest.slice(i, i + n), proef: false });
@@ -838,16 +846,18 @@ export function verdeelPorties(v, n) {
 
 function schrijfPorties(a, v) {
   if (a.groepen || a.edities) throw new Error('--porties gaat niet samen met --groepen of --edities.');
-  const { porties, klaar, wacht } = verdeelPorties(v, Number(a.porties));
+  const { porties, klaar, wacht } = verdeelPorties(v, Number(a.porties), a.vanaf ?? null);
+  const eerste = a.eerste === undefined ? 1 : Number(a.eerste);
+  if (!Number.isInteger(eerste) || eerste < 1) throw new Error('--eerste: een geheel getal vanaf 1.');
   if (!porties.length) throw new Error('Geen enkele groep is klaar.');
   const csvNaam = path.basename(a.csv);
   const geschreven = [];
   porties.forEach((pt, i) => {
-    const nr = i + 1;
+    const nr = eerste + i;
     const o = {
       uitgever: a.uitgever, prefix: a.prefix, bestand: a.bestand, csvNaam,
       edities: pt.groepen.map((g) => g.container.edition_id),
-      portie: { nr, totaal: porties.length, proef: pt.proef },
+      portie: { nr, totaal: eerste - 1 + porties.length, proef: pt.proef },
     };
     const f = path.join(a.map, `datacorrectie-${a.bestand}-${String(nr).padStart(2, '0')}.sql`);
     fs.writeFileSync(f, correctieSql(deelVoorstel(v, pt.groepen), o));
