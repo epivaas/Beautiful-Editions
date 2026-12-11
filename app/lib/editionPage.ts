@@ -26,6 +26,8 @@ export type EditionSubRow = {
   printer?: string | null;
   binder?: string | null;
   notes?: string | null;
+  /** Own year when it differs from the edition (a limited edition made years later); empty = edition year. */
+  publication_year?: number | null;
   photos: TitlePhotoRow[] | null;
 };
 
@@ -200,11 +202,23 @@ export type LimitedCard = {
   /** The copies text is a count note (unknown print run), not "Edition of N": it may wrap under the name. */
   copiesIsNote: boolean;
   description: string | null;
+  /** Shown only when the limited edition has a year of its own that differs from the edition's. */
+  year: number | null;
   photos: TitlePhoto[];
   href: string;
 };
 
-export function toLimitedCards(subs: EditionSubRow[], editionTitle: string): LimitedCard[] {
+/** The sub-edition's own year, or null when it has none or it equals the edition's year. */
+export function ownYear(sub: Pick<EditionSubRow, "publication_year">, editionYear: number | null | undefined) {
+  const year = sub.publication_year ?? null;
+  return year !== null && year !== editionYear ? year : null;
+}
+
+export function toLimitedCards(
+  subs: EditionSubRow[],
+  editionTitle: string,
+  editionYear: number | null = null
+): LimitedCard[] {
   return subs
     .filter((s) => s.is_limited_edition)
     .sort((a, b) => (a.limited_state?.sort_order ?? 999) - (b.limited_state?.sort_order ?? 999) || a.id - b.id)
@@ -214,6 +228,7 @@ export function toLimitedCards(subs: EditionSubRow[], editionTitle: string): Lim
       copies: copiesText(s),
       copiesIsNote: countNoteOnly(s) !== null,
       description: limitedDescription(s)?.replace(/\s+/g, " ") || null,
+      year: ownYear(s, editionYear),
       photos: toPhotos(s.photos, `${editionTitle}, ${subEditionName(s)}`),
       href: `/sub-editions/${s.id}`,
     }));

@@ -14,7 +14,7 @@ const EDITION_SELECT = `
   sub_editions (
     id, impression_label, sequence_number, catalogue_number, isbn, binding_type, size_dimensions, typeface,
     slipcase, dustjacket, clamshell, is_limited_edition, limited_edition_count, publisher_url, details,
-    name, count_note, pages_description, printer, binder, notes,
+    name, count_note, pages_description, printer, binder, notes, publication_year,
     limited_state:limited_states ( name, sort_order ),
     photos ( ${PHOTO} )
   ),
@@ -31,6 +31,25 @@ export async function getEditionPage(id: number): Promise<EditionPageRow | null>
   }
 
   return data as unknown as EditionPageRow | null;
+}
+
+/**
+ * Where an edition row that no longer exists now lives: merged edition rows (Folio limited editions moved into
+ * their trade edition) keep their old address through edition_redirects. Null when there is no redirect, also
+ * when the table does not exist yet.
+ */
+export async function getEditionRedirect(id: number): Promise<number | null> {
+  const { data, error } = await supabase
+    .from("edition_redirects")
+    .select("new_edition_id")
+    .eq("old_edition_id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("Error fetching edition redirect:", error);
+    return null;
+  }
+  const target = (data as { new_edition_id: number } | null)?.new_edition_id;
+  return Number.isInteger(target) && target !== id ? target! : null;
 }
 
 /** A sub-edition with its whole edition (other variants, contributors, titles), from the edition page query. */

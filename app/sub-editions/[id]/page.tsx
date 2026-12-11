@@ -61,7 +61,7 @@ export default async function VariantPage({ params }: PageProps) {
   const role = contributorsByRole(edition.edition_contributors);
   const subs = edition.sub_editions ?? [];
   const chips = variantChips(subs, sub.id);
-  const others = toLimitedCards(subs, edition.title).filter((card) => card.id !== sub.id);
+  const others = toLimitedCards(subs, edition.title, edition.publication_year).filter((card) => card.id !== sub.id);
   // The variant's own photos; without them the edition's own (not those of other variants)
   const publisherName = edition.publisher?.name.trim() || null;
   const ownPhotos = toPhotos(sub.photos, `${edition.title}, ${name}`, subEditionPlace(edition, sub), publisherName);
@@ -106,7 +106,7 @@ export default async function VariantPage({ params }: PageProps) {
           size={edition.title.length > LONG_TITLE ? "lg" : "xl"}
           publisher={publisherName}
           subtitle={name}
-          subtitleNote={edition.publication_year}
+          subtitleNote={sub.publication_year ?? edition.publication_year}
           // The Gloed block never disappears: without a print run it stays as an empty block
           count={
             sub.limited_edition_count

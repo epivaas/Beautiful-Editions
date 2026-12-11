@@ -127,6 +127,23 @@ describe('toLimitedCards and toPrintingRows', () => {
   it('keeps only non-limited sub-editions as printings, in sequence order', () => {
     expect(toPrintingRows(subs, 'The Odyssey').map((r) => r.id)).toEqual([4, 3]);
   });
+
+  it('shows the year of a limited edition only when it differs from the edition year', () => {
+    const years = [
+      sub(11, { is_limited_edition: true, publication_year: 2017, limited_state: { name: 'Numbered', sort_order: 20 } }),
+      sub(12, { is_limited_edition: true, publication_year: 1999, limited_state: { name: 'Lettered', sort_order: 10 } }),
+      sub(13, { is_limited_edition: true, publication_year: null, limited_state: { name: 'Artist', sort_order: 30 } }),
+      sub(14, { is_limited_edition: true, limited_state: { name: 'Deluxe', sort_order: 40 } }),
+    ];
+    expect(toLimitedCards(years, 'Monte Cristo', 1999).map((c) => [c.id, c.year])).toEqual([
+      [12, null],
+      [11, 2017],
+      [13, null],
+      [14, null],
+    ]);
+    // Without an edition year the own year still shows
+    expect(toLimitedCards(years, 'Monte Cristo').find((c) => c.id === 11)?.year).toBe(2017);
+  });
 });
 
 describe('bandCounts', () => {

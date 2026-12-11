@@ -9,6 +9,8 @@ type LimitedEditionCardProps = {
   /** `copies` is a count note: it may wrap and drop under the name. */
   copiesIsNote?: boolean;
   description?: string | null;
+  /** The limited edition's own year, only when it differs from the edition's; hidden when empty. */
+  year?: number | null;
   photos?: { id: number; src: string; alt: string; credit: string | null }[];
   href: string;
 };
@@ -19,6 +21,7 @@ export default function LimitedEditionCard({
   copies,
   copiesIsNote = false,
   description,
+  year,
   photos = [],
   href,
 }: LimitedEditionCardProps) {
@@ -34,6 +37,7 @@ export default function LimitedEditionCard({
           <h3 className="m-0 text-2xl leading-7 tracking-[-0.02em]">{name}</h3>
           {copies && <VariantLabel wrap={copiesIsNote}>{copies}</VariantLabel>}
         </div>
+        {year && <span className="font-mono text-[13px] text-creme-gedempt">{year}</span>}
         {description && (
           <p className="m-0 line-clamp-4 text-sm leading-[21px] text-creme-gedempt">{description}</p>
         )}

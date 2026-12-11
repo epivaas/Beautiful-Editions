@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
-import { getEditionPage } from "@/app/lib/editionPageQuery";
+import { getEditionPage, getEditionRedirect } from "@/app/lib/editionPageQuery";
 import {
   bandCounts,
   containsTitles,
@@ -48,7 +48,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function EditionPage({ params, searchParams }: PageProps) {
   const id = parseId((await params).id);
   const edition = id ? await getEditionPage(id) : null;
-  if (!edition) notFound();
+  if (!edition) {
+    // A merged edition row keeps its address: 308 to the edition it now belongs to
+    const target = id ? await getEditionRedirect(id) : null;
+    if (target) permanentRedirect(`/edition/${target}`);
+    notFound();
+  }
 
   const fromId = parseId((await searchParams).from);
   const works = worksOf(edition);
@@ -60,7 +65,7 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
   ];
   const role = contributorsByRole(edition.edition_contributors);
   const subs = edition.sub_editions ?? [];
-  const limited = toLimitedCards(subs, edition.title);
+  const limited = toLimitedCards(subs, edition.title, edition.publication_year);
   const printings = toPrintingRows(subs, edition.title);
   // All photos of the edition and its sub-editions, main photo first
   const photos = collectPhotos([{ ...edition, edition_contributors: null }]);
