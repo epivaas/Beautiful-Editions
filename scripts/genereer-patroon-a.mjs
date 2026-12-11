@@ -4,7 +4,7 @@
 // Gebruik:
 //   node scripts/genereer-patroon-a.mjs --uitgever "Amaranthine Books" --prefix am --bestand amaranthine
 //        [--groepen AM-006,AM-007 | --edities 704,705] [--csv pad] [--map docs/design]
-//        [--uitzondering 617,604] [--porties 10 [--vanaf SU-063 --eerste 8]]
+//        [--uitzondering 617,604] [--porties 10 [--vanaf SU-063 --eerste 8]] [--ronde A]
 //
 //   --uitgever     naam zoals in de kolom "uitgever" van het csv en in public.publishers
 //   --prefix       voorvoegsel van de back-uptabellen (datacorrectie_<prefix>_*) en de tijdelijke tabellen
@@ -23,6 +23,12 @@
 //                  porties al gedraaid hebben; de proef krijgt dan geen eigen portie.
 //   --eerste K     met --porties: nummer van de eerste portie (standaard 1), zodat de nieuwe bestanden
 //                  aansluiten op de porties die al gedraaid hebben.
+//   --ronde R      alleen de rijen met ronde = R (bv. "A" bij de Folio Society, waar ook rijen van patroon B staan).
+//
+// Kolom fotodoel (op de containerrij): subeditie waar de eigen foto's van de editie naartoe gaan; hetzelfde als
+// de regels "foto N: edition_id E → leeg, sub_edition_id leeg → S" in "wijzigt".
+// Oplage (§5): is de oplage op de editie al leeg, dan gaat er niets verloren. Een afwijking zonder notes mag als
+// "wijzigt" ze uitdrukkelijk goedkeurt: "limited_edition_count: 1480 → leeg (akkoord: reden)".
 //
 // Er wordt niets in de database gedaan: het script schrijft alleen .sql-bestanden.
 
@@ -68,9 +74,15 @@ const int = (v) => (leeg(v) ? null : Number.parseInt(v, 10));
 // ------------------------------------------------------------------------------------------------
 // Het voorstel van één uitgever uit het csv
 // ------------------------------------------------------------------------------------------------
-export function leesVoorstel(rijen, uitgever, extraUitzonderingen = []) {
-  const eigen = rijen.filter((r) => r.uitgever === uitgever);
-  if (!eigen.length) throw new Error(`Geen rijen voor uitgever "${uitgever}" in het csv.`);
+/**
+ * @param {Record<string, string>[]} rijen
+ * @param {string} uitgever
+ * @param {number[]} [extraUitzonderingen]
+ * @param {string | null} [ronde] alleen rijen met deze waarde in de kolom ronde (null: alle rijen van de uitgever)
+ */
+export function leesVoorstel(rijen, uitgever, extraUitzonderingen = [], ronde = null) {
+  const eigen = rijen.filter((r) => r.uitgever === uitgever && (ronde === null || r.ronde === ronde));
+  if (!eigen.length) throw new Error(`Geen rijen voor uitgever "${uitgever}"${ronde === null ? '' : ` met ronde = ${ronde}`} in het csv.`);
   const dubbel = [];
   const waarschuwingen = [];
   const groepen = new Map();
@@ -80,7 +92,10 @@ export function leesVoorstel(rijen, uitgever, extraUitzonderingen = []) {
     const g = groepen.get(r.groep_id);
     if (leeg(r.sub_edition_id)) {
       if (g.container) dubbel.push(`${r.groep_id}: twee rijen zonder sub_edition_id.`);
-      g.container = { edition_id: int(r.edition_id), oplage: int(r.oplage), wijzigt: r.wijzigt, zekerheid: r.zekerheid, proef: r.proef };
+      g.container = {
+        edition_id: int(r.edition_id), oplage: int(r.oplage), wijzigt: r.wijzigt, zekerheid: r.zekerheid, proef: r.proef,
+        fotodoel: int(r.fotodoel),
+      };
     } else {
       g.subs.push({
         edition_id: int(r.edition_id), sub_edition_id: int(r.sub_edition_id), oplage: int(r.oplage),
@@ -92,6 +107,7 @@ export function leesVoorstel(rijen, uitgever, extraUitzonderingen = []) {
 
   const notes = [];
   const fotoDoel = [];
+  const akkoord = [];
   const uitzondering = new Set(extraUitzonderingen);
   for (const g of groepen.values()) {
     const c = g.container;
@@ -113,6 +129,7 @@ export function leesVoorstel(rijen, uitgever, extraUitzonderingen = []) {
     // foto NNN: edition_id E → leeg, sub_edition_id leeg → S
     const doelen = new Set();
     for (const f of (c.wijzigt || '').matchAll(/foto \d+: edition_id \d+ → leeg, sub_edition_id leeg → (\d+)/g)) doelen.add(int(f[1]));
+    if (c.fotodoel !== null) doelen.add(c.fotodoel);
     if (doelen.size > 1) fouten.push(`${g.groep}: foto's naar meer dan één subeditie; het script ondersteunt één doel per editie.`);
     for (const d of doelen) {
       if (!g.subs.some((s) => s.sub_edition_id === d)) fouten.push(`${g.groep}: fotodoel S${d} hoort niet bij deze groep.`);
@@ -122,11 +139,17 @@ export function leesVoorstel(rijen, uitgever, extraUitzonderingen = []) {
     // Oplage (§5): een afwijkend of onvolledig totaal is alleen toegestaan als Eric bepaald heeft hoe het
     // bewaard blijft: elke subeditie zonder oplage heeft een count_note, en wijkt het totaal af van de som,
     // dan komt het in notes van de editie.
+    // Is de oplage op de editie al leeg, dan gaat er niets verloren. Een afwijking mag zonder notes als "wijzigt"
+    // ze uitdrukkelijk goedkeurt: "limited_edition_count: 1480 → leeg (akkoord: …)".
     const som = g.subs.reduce((a, s) => a + (s.oplage ?? 0), 0);
     const zonder = g.subs.filter((s) => s.oplage === null);
-    const afwijkend = c.oplage !== som;
-    if (zonder.length || afwijkend) {
-      const toegestaan = zonder.every((s) => s.count_note) && (!afwijkend || m);
+    const ok = /limited_edition_count: \d+ → leeg \(akkoord: /.test(c.wijzigt || '');
+    if (ok) akkoord.push(c.edition_id);
+    const afwijkend = c.oplage !== null && c.oplage !== som;
+    if (c.oplage === null) {
+      if (zonder.length) uitzondering.add(c.edition_id);
+    } else if (zonder.length || afwijkend) {
+      const toegestaan = zonder.every((s) => s.count_note) && (!afwijkend || m || ok);
       if (toegestaan || uitzondering.has(c.edition_id)) uitzondering.add(c.edition_id);
       else {
         g.oplageProbleem = true;
@@ -146,6 +169,7 @@ export function leesVoorstel(rijen, uitgever, extraUitzonderingen = []) {
     notes: notes.filter((n) => !uit.has(n.edition_id)),
     fotoDoel: fotoDoel.filter((d) => !uit.has(d.edition_id)),
     uitzondering: [...uitzondering].filter((id) => !uit.has(id)).sort((a, b) => a - b),
+    akkoord: akkoord.filter((id) => !uit.has(id)).sort((a, b) => a - b),
     waarschuwingen,
   };
 }
@@ -287,6 +311,10 @@ ${gekozen.map((g, i) => `  (${g.container.edition_id})${i < gekozen.length - 1 ?
 create temp table ${p}_oplage_uitzondering (edition_id int primary key) on commit drop;
 ${v.uitzondering.length ? `insert into ${p}_oplage_uitzondering (edition_id) values\n${lijst(v.uitzondering, (id) => `(${id})`)};` : '-- (geen)'}
 
+-- 1b'. Edities waar Eric een afwijkende oplage goedkeurde zonder notes (uit "wijzigt": "akkoord: …").
+create temp table ${p}_oplage_akkoord (edition_id int primary key) on commit drop;
+${(v.akkoord ?? []).length ? `insert into ${p}_oplage_akkoord (edition_id) values\n${lijst(v.akkoord, (id) => `(${id})`)};` : '-- (geen)'}
+
 -- 1c. Foto's die op de editie zelf staan: naar welke subeditie.
 create temp table ${p}_foto_doel (edition_id int primary key, sub_edition_id int not null) on commit drop;
 ${v.fotoDoel.length ? `insert into ${p}_foto_doel values\n${lijst(v.fotoDoel, (d) => `(${d.edition_id}, ${d.sub_edition_id})`)};` : '-- (geen)'}
@@ -402,8 +430,9 @@ begin
         raise exception '% (editie %): oplage % is niet de som % van de subedities. Stop.', r.groep, r.edition_id,
           r.limited_edition_count, som;
       end if;
-    elsif r.limited_edition_count is distinct from som
-          and not exists (select 1 from ${p}_notes n where n.edition_id = r.edition_id) then
+    elsif r.limited_edition_count is not null and r.limited_edition_count is distinct from som
+          and not exists (select 1 from ${p}_notes n where n.edition_id = r.edition_id)
+          and not exists (select 1 from ${p}_oplage_akkoord k where k.edition_id = r.edition_id) then
       raise exception '% (editie %): oplage % wijkt af van de som %: het totaal moet eerst in notes (blok 1d).',
         r.groep, r.edition_id, r.limited_edition_count, som;
     end if;
@@ -761,7 +790,7 @@ function main() {
     options: {
       uitgever: { type: 'string' }, prefix: { type: 'string' }, bestand: { type: 'string' },
       groepen: { type: 'string' }, edities: { type: 'string' }, uitzondering: { type: 'string' },
-      porties: { type: 'string' }, vanaf: { type: 'string' }, eerste: { type: 'string' },
+      porties: { type: 'string' }, vanaf: { type: 'string' }, eerste: { type: 'string' }, ronde: { type: 'string' },
       csv: { type: 'string', default: 'docs/design/datacorrectie-edities-voorstel.csv' },
       map: { type: 'string', default: 'docs/design' },
     },
@@ -774,7 +803,7 @@ function main() {
   const csvLijst = (s) => (s ? s.split(',').map((x) => x.trim()).filter(Boolean) : []);
 
   const rijen = parseCsv(fs.readFileSync(a.csv, 'utf8'));
-  const v = leesVoorstel(rijen, a.uitgever, csvLijst(a.uitzondering).map(Number));
+  const v = leesVoorstel(rijen, a.uitgever, csvLijst(a.uitzondering).map(Number), a.ronde ?? null);
   if (a.porties !== undefined) return schrijfPorties(a, v);
   const afgewezen = (id) => v.afgewezen.find((g) => g.container?.edition_id === id || g.groep === id);
 
@@ -821,6 +850,7 @@ export function deelVoorstel(v, groepen) {
     notes: v.notes.filter((n) => ids.has(n.edition_id)),
     fotoDoel: v.fotoDoel.filter((d) => ids.has(d.edition_id)),
     uitzondering: v.uitzondering.filter((id) => ids.has(id)),
+    akkoord: (v.akkoord ?? []).filter((id) => ids.has(id)),
   };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EDITIES, GEKOPIEERD, firstPrintingSql, herstelSql, label, nummerC1 } from '../scripts/genereer-first-printing.mjs';
+import { EDITIES, EDITIES_02, GEKOPIEERD, firstPrintingSql, herstelSql, label, leesEdities, nummerC1 } from '../scripts/genereer-first-printing.mjs';
 
 describe('genereer-first-printing: nummer en label', () => {
   it('maakt C.1 van C en van C.0, en weigert iets anders', () => {
@@ -54,5 +54,20 @@ describe('genereer-first-printing: de SQL', () => {
     expect(h).toContain('from public.datacorrectie_fs_first_printing');
     expect(h).toContain("heeft intussen foto''s");
     expect(h).toMatch(/\nrollback;\n/);
+  });
+});
+
+describe('genereer-first-printing: tweede run (E4175)', () => {
+  it('leest id:catalogusnummer:jaar en weigert iets anders', () => {
+    expect(leesEdities('4175:2541:2025')).toEqual(EDITIES_02);
+    expect(() => leesEdities('4175:2541')).toThrow();
+    expect(() => leesEdities('x:2541:2025')).toThrow();
+  });
+
+  it('maakt 2541.1 voor E4175 en noemt wat vooraf nodig is', () => {
+    const sql: string = firstPrintingSql(EDITIES_02, { vooraf: 'FS-020 gecommit.' });
+    expect(sql).toContain("(4175, '2541', 2025, '2541.1', 'First printing: 2025')");
+    expect(sql).toContain('--   Vooraf nodig: FS-020 gecommit.');
+    expect(sql).not.toContain('(4092)');
   });
 });

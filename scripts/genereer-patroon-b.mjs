@@ -8,8 +8,10 @@
 // Gebruik:
 //   node scripts/genereer-patroon-b.mjs [--porties 10] [--csv pad] [--map docs/design]
 //
-//   Leest de Folio-rijen met ronde = 1. Portie 01 = de groepen met proef = ja, daarna de rest per --porties
-//   (hoogstens 10) in csv-volgorde. Schrijft <map>/datacorrectie-folio-NN.sql en datacorrectie-folio-herstel.sql.
+//   Leest de Folio-rijen met ronde = --ronde (standaard 1). Portie 01 = de groepen met proef = ja, daarna de rest
+//   per --porties (hoogstens 10) in csv-volgorde. Schrijft <map>/datacorrectie-<bestand>-NN.sql en
+//   datacorrectie-<bestand>-herstel.sql; --bestand is standaard "folio" (ronde 1), bv. "folio-ronde2" voor ronde 2.
+//   Alle rondes delen de back-uptabellen datacorrectie_fs_*; elk herstelscript kent alleen zijn eigen groepen.
 //
 // Er wordt niets in de database gedaan: het script schrijft alleen .sql-bestanden.
 
@@ -224,7 +226,8 @@ export function correctieSqlB(groepen, o) {
   const subs = groepen.flatMap((g) => g.subs.map((s) => ({ ...s, groep: g.groep })));
   const fotos = groepen.flatMap((g) => g.fotos.map((f) => ({ ...f, groep: g.groep })));
   const bijdragers = groepen.flatMap((g) => g.bijdragers.map((b) => ({ ...b, groep: g.groep })));
-  const volgende = portie.nr < portie.totaal ? `de volgende portie is datacorrectie-folio-${String(portie.nr + 1).padStart(2, '0')}.sql` : 'dit is de laatste portie';
+  const bestand = o.bestand ?? 'folio';
+  const volgende = portie.nr < portie.totaal ? `de volgende portie is datacorrectie-${bestand}-${String(portie.nr + 1).padStart(2, '0')}.sql` : 'dit is de laatste portie';
 
   return `-- =====================================================================================================
 -- Datacorrectie ${UITGEVER}, patroon B (folio-patroon-b-ontwerp.md §5): portie ${String(portie.nr).padStart(2, '0')} van ${portie.totaal}
@@ -246,7 +249,7 @@ export function correctieSqlB(groepen, o) {
 --      stopt het script met "CONTROLE MISLUKT" en is alles teruggedraaid.
 --   3. Nakijken: de editiepagina van C, /edition/<L> (moet doorsturen), de titelpagina en de pagina van een
 --      limited. De cache van de overzichten en de zoekindex loopt tot een uur achter.
---   Terugzetten: datacorrectie-folio-herstel.sql.
+--   Terugzetten: datacorrectie-${bestand}-herstel.sql.
 --
 -- Het script stopt (alles teruggedraaid) als:
 --   - een groep al in de back-up staat (al verwerkt), of L al een doorverwijzing heeft;
@@ -752,7 +755,7 @@ rollback;
 // ------------------------------------------------------------------------------------------------
 // Herstelscript (alle porties; ze delen dezelfde back-uptabellen)
 // ------------------------------------------------------------------------------------------------
-export function herstelSqlB(groepen) {
+export function herstelSqlB(groepen, { bestand = 'folio' } = {}) {
   const voorbeeld = groepen.find((g) => g.proef) ?? groepen[0];
   // Velden die het correctiescript wijzigt
   const SUB = ['edition_id', 'is_limited_edition', 'limited_state_id', 'name', 'pages_description', 'printer', 'binder', 'publisher_url', 'notes', 'publication_year'];
@@ -776,7 +779,7 @@ export function herstelSqlB(groepen) {
   };
 
   return `-- =====================================================================================================
--- Herstel ${UITGEVER}, patroon B: zet groepen terug uit de back-uptabellen van datacorrectie-folio-NN.sql
+-- Herstel ${UITGEVER}, patroon B: zet groepen terug uit de back-uptabellen van datacorrectie-${bestand}-NN.sql
 -- (alle porties delen dezelfde back-uptabellen). Gegenereerd door scripts/genereer-patroon-b.mjs.
 --
 -- Per groep:
@@ -976,9 +979,13 @@ function main() {
       porties: { type: 'string', default: String(MAX_GROEPEN_PER_RUN) },
       csv: { type: 'string', default: 'docs/design/datacorrectie-edities-voorstel.csv' },
       map: { type: 'string', default: 'docs/design' },
+      ronde: { type: 'string', default: '1' },
+      bestand: { type: 'string', default: 'folio' },
     },
   });
-  const v = leesVoorstelB(parseCsv(fs.readFileSync(a.csv, 'utf8')));
+  if (!/^[a-z0-9-]+$/.test(a.bestand)) throw new Error('--bestand: kleine letters, cijfers en streepjes.');
+  if (a.ronde !== '1' && a.bestand === 'folio') throw new Error('--ronde anders dan 1: geef ook --bestand (bv. folio-ronde2), anders worden de bestanden van ronde 1 overschreven.');
+  const v = leesVoorstelB(parseCsv(fs.readFileSync(a.csv, 'utf8')), a.ronde);
   if (v.afgewezen.length) {
     throw new Error('Niet bruikbaar (csv aanvullen):\n' + v.afgewezen.map((g) => `  ${g.groep}: ${g.fouten.join('; ')}`).join('\n'));
   }
@@ -986,14 +993,14 @@ function main() {
   const csvNaam = path.basename(a.csv);
   const geschreven = porties.map((pt, i) => {
     const nr = i + 1;
-    const f = path.join(a.map, `datacorrectie-folio-${String(nr).padStart(2, '0')}.sql`);
-    fs.writeFileSync(f, correctieSqlB(pt.groepen, { csvNaam, portie: { nr, totaal: porties.length, proef: pt.proef } }));
+    const f = path.join(a.map, `datacorrectie-${a.bestand}-${String(nr).padStart(2, '0')}.sql`);
+    fs.writeFileSync(f, correctieSqlB(pt.groepen, { csvNaam, bestand: a.bestand, portie: { nr, totaal: porties.length, proef: pt.proef } }));
     return `${f}: ${pt.groepen.map((g) => g.groep).join(', ')}${pt.proef ? ' (proef)' : ''}`;
   });
-  const herstel = path.join(a.map, 'datacorrectie-folio-herstel.sql');
-  fs.writeFileSync(herstel, herstelSqlB(v.groepen));
+  const herstel = path.join(a.map, `datacorrectie-${a.bestand}-herstel.sql`);
+  fs.writeFileSync(herstel, herstelSqlB(v.groepen, { bestand: a.bestand }));
 
-  console.log(`${UITGEVER}: ${v.groepen.length} groepen (ronde 1) in ${porties.length} porties.`);
+  console.log(`${UITGEVER}: ${v.groepen.length} groepen (ronde ${a.ronde}) in ${porties.length} porties.`);
   for (const w of v.waarschuwingen) console.log('  let op: ' + w);
   console.log('  geschreven:\n    ' + [...geschreven, herstel].join('\n    '));
 }

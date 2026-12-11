@@ -3,6 +3,10 @@
 // geen printing. Los van de porties van patroon B. Ontwerp: voorstel-datacorrectie-edities.md §8.
 //
 //   node scripts/genereer-first-printing.mjs [--map docs/design]
+//   node scripts/genereer-first-printing.mjs --edities 4175:2541:2025 --bestand 02
+//     een volgende run voor andere edities (id:catalogusnummer:jaar, komma's ertussen); schrijft
+//     datacorrectie-folio-first-printing-<bestand>.sql. Het herstelscript blijft één bestand: het leest het logboek
+//     en dekt dus elke run.
 //
 // Per editie één nieuwe subeditie:
 //   impression_label "First printing: {jaar van de editie}", publication_year leeg (zoals alle Folio-printings;
@@ -25,6 +29,9 @@ export const EDITIES = [
   { edition_id: 4195, cat: '2562', jaar: 2026 },
   { edition_id: 4218, cat: '2586', jaar: 2026 },
 ];
+
+/** Tweede run (2026-12-11): E4175, Nineteen Eighty-Four, na FS-020 (patroon B ronde 2). */
+export const EDITIES_02 = [{ edition_id: 4175, cat: '2541', jaar: 2025 }];
 
 /** Velden die de printing van de editie overneemt; al de rest blijft leeg. */
 export const GEKOPIEERD = ['binding_type', 'slipcase', 'dustjacket', 'clamshell', 'size_dimensions', 'typeface'];
@@ -59,7 +66,7 @@ function controleer(edities) {
 const KOP = `-- =====================================================================================================`;
 const LIJN = `-- -----------------------------------------------------------------------------------------------------`;
 
-export function firstPrintingSql(edities = EDITIES) {
+export function firstPrintingSql(edities = EDITIES, { herstel = 'datacorrectie-folio-first-printing-herstel.sql', vooraf = '' } = {}) {
   controleer(edities);
   const rijen = edities
     .map((e) => `  (${e.edition_id}, ${q(e.cat)}, ${e.jaar}, ${q(nummerC1(e.cat))}, ${q(label(e.jaar))})`)
@@ -83,7 +90,7 @@ export function firstPrintingSql(edities = EDITIES) {
 --   2. Commit: zet blok A in commentaar en haal blok B uit commentaar. Faalt een controle achteraf, dan
 --      stopt het script met "CONTROLE MISLUKT" en is alles teruggedraaid.
 --   3. Nakijken: de editiepagina van een van de edities (Printings of the standard edition, 1 printing).
---   Terugzetten: datacorrectie-folio-first-printing-herstel.sql.
+--   Terugzetten: ${herstel}.${vooraf ? `\n--   Vooraf nodig: ${vooraf}` : ''}
 --
 -- Het script stopt (alles teruggedraaid) als een editie:
 --   - al in het logboek staat (al verwerkt), niet bestaat of niet van The Folio Society is;
@@ -428,8 +435,27 @@ rollback;
 `;
 }
 
+/** "4175:2541:2025,…" → [{ edition_id, cat, jaar }] */
+export function leesEdities(tekst) {
+  return tekst.split(',').map((x) => x.trim()).filter(Boolean).map((x) => {
+    const [id, cat, jaar] = x.split(':');
+    if (!/^\d+$/.test(id ?? '') || !cat || !/^\d{4}$/.test(jaar ?? '')) throw new Error(`--edities: "${x}" is geen id:catalogusnummer:jaar.`);
+    return { edition_id: Number(id), cat, jaar: Number(jaar) };
+  });
+}
+
 function main() {
-  const { values: a } = parseArgs({ options: { map: { type: 'string', default: 'docs/design' } } });
+  const { values: a } = parseArgs({
+    options: { map: { type: 'string', default: 'docs/design' }, edities: { type: 'string' }, bestand: { type: 'string' }, vooraf: { type: 'string' } },
+  });
+  if (a.edities) {
+    if (!a.bestand || !/^[a-z0-9-]+$/.test(a.bestand)) throw new Error('--edities: geef ook --bestand (bv. 02).');
+    const f = path.join(a.map, `datacorrectie-folio-first-printing-${a.bestand}.sql`);
+    const ed = leesEdities(a.edities);
+    fs.writeFileSync(f, firstPrintingSql(ed, { vooraf: a.vooraf ?? '' }));
+    console.log(`The Folio Society: First printing voor ${ed.length} editie(s).\n  geschreven:\n    ${f}`);
+    return;
+  }
   const f = path.join(a.map, 'datacorrectie-folio-first-printing.sql');
   const h = path.join(a.map, 'datacorrectie-folio-first-printing-herstel.sql');
   fs.writeFileSync(f, firstPrintingSql());

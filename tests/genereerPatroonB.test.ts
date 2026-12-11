@@ -85,3 +85,23 @@ describe('genereer-patroon-b: de SQL', () => {
     expect(herstelSqlB(v.groepen)).toContain('insert into public.editions overriding system value');
   });
 });
+
+describe('genereer-patroon-b: ronde 2', () => {
+  const v2 = leesVoorstelB(rijen, '2') as { groepen: Groep[]; afgewezen: Groep[] };
+
+  it('leest FS-019 (Gormenghast) en FS-020 (Nineteen Eighty-Four)', () => {
+    expect(v2.afgewezen).toEqual([]);
+    expect(v2.groepen.map((g) => [g.groep, g.c.edition_id, g.l.edition_id])).toEqual([
+      ['FS-019', 4089, 4010],
+      ['FS-020', 4175, 4108],
+    ]);
+    expect(v2.groepen[0].fotos).toHaveLength(14);
+    expect(new Set(v2.groepen[0].fotos.map((f) => f.doel))).toEqual(new Set([7906]));
+  });
+
+  it('verwijst in de SQL naar de eigen bestanden van ronde 2', () => {
+    const sql: string = correctieSqlB(v2.groepen, { csvNaam: 'x.csv', bestand: 'folio-ronde2', portie: { nr: 1, totaal: 1, proef: false } });
+    expect(sql).toContain('datacorrectie-folio-ronde2-herstel.sql');
+    expect(herstelSqlB(v2.groepen, { bestand: 'folio-ronde2' })).toContain('datacorrectie-folio-ronde2-NN.sql');
+  });
+});
