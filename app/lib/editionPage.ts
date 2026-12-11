@@ -234,6 +234,61 @@ export function toLimitedCards(
     }));
 }
 
+/**
+ * Does the edition have a standard edition of its own next to its limited editions (DESIGN.md, Editiepagina:
+ * Standard edition)? Only when it has limited editions and at least one non-limited sub-edition (a printing; since
+ * the First printing correction every Folio edition with a standard edition has one). An edition that consists only
+ * of limited editions (Suntup, Curious King, Amaranthine) has no printing, so it gets no standard card. The edition
+ * row must not be flagged limited itself: the 47 Folio limited rows with printings still are (until their round).
+ */
+export function hasStandardEdition(
+  edition: Pick<EditionPageRow, "is_limited_edition">,
+  subs: Pick<EditionSubRow, "is_limited_edition">[]
+) {
+  if (edition.is_limited_edition) return false;
+  return subs.some((s) => s.is_limited_edition) && subs.some((s) => !s.is_limited_edition);
+}
+
+export type StandardCard = {
+  /** Binding and includes of the edition itself, each its own chip. */
+  chips: string[];
+  photos: TitlePhoto[];
+  printings: number;
+};
+
+/** The standard edition card: the edition itself with its printings; null when there is none. */
+export function toStandardCard(
+  edition: Pick<EditionPageRow, "title" | "is_limited_edition" | "photos" | "binding_type" | "slipcase" | "dustjacket" | "clamshell">,
+  subs: EditionSubRow[]
+): StandardCard | null {
+  if (!hasStandardEdition(edition, subs)) return null;
+  const binding = edition.binding_type?.trim();
+  return {
+    chips: [...(binding ? [binding] : []), ...includesOf(edition)],
+    photos: toPhotos(edition.photos, `${edition.title}, standard edition`),
+    printings: subs.filter((s) => !s.is_limited_edition).length,
+  };
+}
+
+export type VariantCard = ({ kind: "standard" } & StandardCard) | ({ kind: "limited" } & LimitedCard);
+
+/** The card row of the edition page: the standard edition first, then the limited editions by kind. */
+export function toVariantCards(
+  edition: Parameters<typeof toStandardCard>[0] & Pick<EditionPageRow, "publication_year">,
+  subs: EditionSubRow[]
+): VariantCard[] {
+  const standard = toStandardCard(edition, subs);
+  return [
+    ...(standard ? [{ kind: "standard" as const, ...standard }] : []),
+    ...toLimitedCards(subs, edition.title, edition.publication_year).map((card) => ({ kind: "limited" as const, ...card })),
+  ];
+}
+
+/** Heading of the card block: "Standard and limited editions" with a standard card, else "Limited editions". */
+export function variantCardsHeading(cards: Pick<VariantCard, "kind">[]) {
+  return cards.some((c) => c.kind === "standard") ? "Standard and limited editions" : "Limited editions";
+}
+
 /** Non-limited sub-editions in their recorded order. */
 export function toPrintingRows(subs: EditionSubRow[], editionTitle: string) {
   return subs
@@ -246,19 +301,37 @@ function plural(n: number, word: string) {
   return `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 }
 
+/** Mono line of the closed printings bar: "3 printings · 1999 to 2010" (one year once, no years left out). */
+export function printingsSummary(rows: Pick<PrintingRow, "year">[]) {
+  const years = rows.map((r) => r.year).filter((y): y is number => y !== null);
+  const span = years.length === 0 ? null : Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)} to ${Math.max(...years)}`;
+  return [plural(rows.length, "printing"), span].filter(Boolean).join(" · ");
+}
+
 /**
  * Gloed block (DESIGN.md §6 Editiepagina): several titles first, then limited editions, then printings,
  * then photos. Returns null when there is nothing to count; the page then shows an empty Gloed block.
  */
-export function bandCounts(c: { titles: number; limited: number; printings: number; photos: number }) {
+export function bandCounts(c: { titles: number; limited: number; printings: number; photos: number; standard?: boolean }) {
   const rest = (parts: [number, string][]) => parts.filter(([n]) => n > 0).map(([n, w]) => plural(n, w));
+  // Next to limited editions, the standard edition is named first under the number, with its printings on the
+  // same line: "plus a standard edition (2 printings)" (DESIGN.md, Gloed-blok)
+  const withStandard = Boolean(c.standard && c.limited > 0);
+  const standard = withStandard
+    ? [c.printings > 0 ? `plus a standard edition (${plural(c.printings, "printing")})` : "plus a standard edition"]
+    : [];
+  const printings = withStandard ? [] : rest([[c.printings, "printing"]]);
   if (c.titles > 1)
-    return { value: c.titles, label: "titles", lines: rest([[c.limited, "limited edition"], [c.printings, "printing"], [c.photos, "photo"]]) };
+    return {
+      value: c.titles,
+      label: "titles",
+      lines: [...rest([[c.limited, "limited edition"]]), ...standard, ...printings, ...rest([[c.photos, "photo"]])],
+    };
   if (c.limited > 0)
     return {
       value: c.limited,
       label: c.limited === 1 ? "limited edition" : "limited editions",
-      lines: rest([[c.printings, "printing"], [c.photos, "photo"]]),
+      lines: [...standard, ...printings, ...rest([[c.photos, "photo"]])],
     };
   if (c.printings > 0)
     return { value: c.printings, label: c.printings === 1 ? "printing" : "printings", lines: rest([[c.photos, "photo"]]) };

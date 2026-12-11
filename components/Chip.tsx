@@ -94,12 +94,18 @@ export function IncludesChip({ children, size = "md" }: LabelProps) {
  * Variant label such as "Lettered · 26" or "Edition of 26". Gloed surface, never Gloed text.
  * A long count note ("20 copies together with ...") never sticks out of its row: at most the row's width,
  * two lines at line height 1.2 (DESIGN.md §7, Onbekende oplage); the full text is in the tooltip.
+ * tone="neutral": the same label in Lijn with Crème text, for what is not a limited edition ("Not limited").
  */
-export function VariantLabel({ children, size = "md", wrap = true }: LabelProps & { wrap?: boolean }) {
+export function VariantLabel({
+  children,
+  size = "md",
+  wrap = true,
+  tone = "gloed",
+}: LabelProps & { wrap?: boolean; tone?: "gloed" | "neutral" }) {
   return (
     <span
       title={wrap && typeof children === "string" ? children : undefined}
-      className={`inline-flex max-w-full items-center rounded-ctl bg-gloed py-1 font-bold text-inkt ${LABEL_SIZES[size]}`}
+      className={`inline-flex max-w-full items-center rounded-ctl py-1 font-bold ${tone === "gloed" ? "bg-gloed text-inkt" : "bg-lijn text-creme"} ${LABEL_SIZES[size]}`}
     >
       {/* wrap={false}: one line that never breaks ("Edition of 26" next to a card's name, as before) */}
       <span className={wrap ? "line-clamp-2 leading-[1.2]" : "whitespace-nowrap"}>{children}</span>

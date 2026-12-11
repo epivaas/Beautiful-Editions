@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   bandCounts,
+  printingsSummary,
+  hasStandardEdition,
+  toStandardCard,
+  toVariantCards,
+  variantCardsHeading,
   containsTitles,
   contributorsByRole,
   copiesText,
@@ -146,7 +151,81 @@ describe('toLimitedCards and toPrintingRows', () => {
   });
 });
 
+describe('standard edition card', () => {
+  const photo = { id: 1, storage_path: 'editions/1/E1_1.webp', caption: null, copyright_statement: null, is_main: true, sort_order: 1, source_type: null, source: null, author: null };
+  const numbered = sub(10, { is_limited_edition: true, limited_edition_count: 500, limited_state: { name: 'Numbered', sort_order: 20 } });
+  const lettered = sub(11, { is_limited_edition: true, limited_edition_count: 20, limited_state: { name: 'Lettered', sort_order: 10 } });
+  const printing = (id: number) => sub(id, { impression_label: `Printing ${id}` });
+  const edition = (extra: Record<string, unknown> = {}) => ({
+    title: 'Neuromancer',
+    is_limited_edition: false,
+    photos: [photo],
+    binding_type: 'Quarter cloth',
+    slipcase: true,
+    dustjacket: false,
+    clamshell: false,
+    ...extra,
+  });
+
+  it('is there for an edition with limited editions and printings', () => {
+    const card = toStandardCard(edition(), [numbered, lettered, printing(1), printing(2)]);
+    expect(card).toMatchObject({ chips: ['Quarter cloth', 'Slipcase'], printings: 2 });
+    expect(card?.photos).toHaveLength(1);
+  });
+
+  it('is not there without a printing, even with photos of its own (only limited editions, like Suntup)', () => {
+    expect(hasStandardEdition(edition(), [numbered, lettered])).toBe(false);
+    expect(toStandardCard(edition({ photos: null }), [numbered, lettered])).toBeNull();
+  });
+
+  it('is not there without limited editions, or when the edition row itself is limited', () => {
+    expect(hasStandardEdition(edition(), [printing(1)])).toBe(false);
+    expect(hasStandardEdition(edition({ is_limited_edition: true }), [numbered, printing(1)])).toBe(false);
+  });
+
+  it('comes first in the card row, before the limited editions in their order of kind', () => {
+    const cards = toVariantCards({ ...edition(), publication_year: 2025 }, [numbered, printing(1), lettered]);
+    expect(cards.map((c) => (c.kind === 'standard' ? 'standard' : c.name))).toEqual(['standard', 'Lettered edition', 'Numbered edition']);
+    expect(toVariantCards({ ...edition(), publication_year: 2025 }, [numbered, lettered]).map((c) => c.kind)).toEqual(['limited', 'limited']);
+  });
+
+  it('names the card block after what is in it', () => {
+    expect(variantCardsHeading([{ kind: 'standard' }, { kind: 'limited' }])).toBe('Standard and limited editions');
+    expect(variantCardsHeading([{ kind: 'limited' }, { kind: 'limited' }])).toBe('Limited editions');
+  });
+
+  it('leaves out empty chips', () => {
+    expect(toStandardCard(edition({ binding_type: ' ', slipcase: false }), [numbered, printing(1)])?.chips).toEqual([]);
+  });
+});
+
+describe('printingsSummary', () => {
+  it('gives the number of printings and the span of years', () => {
+    expect(printingsSummary([{ year: 2010 }, { year: 1999 }, { year: 2004 }])).toBe('3 printings · 1999 to 2010');
+    expect(printingsSummary([{ year: 2025 }, { year: 2025 }])).toBe('2 printings · 2025');
+    expect(printingsSummary([{ year: null }])).toBe('1 printing');
+    expect(printingsSummary([{ year: 2001 }, { year: null }])).toBe('2 printings · 2001');
+  });
+});
+
 describe('bandCounts', () => {
+  it('names the standard edition with its printings on one line, then the photos', () => {
+    expect(bandCounts({ titles: 1, limited: 2, printings: 2, photos: 24, standard: true })).toEqual({
+      value: 2,
+      label: 'limited editions',
+      lines: ['plus a standard edition (2 printings)', '24 photos'],
+    });
+    expect(bandCounts({ titles: 1, limited: 2, printings: 0, photos: 3, standard: true })?.lines).toEqual([
+      'plus a standard edition',
+      '3 photos',
+    ]);
+    expect(bandCounts({ titles: 1, limited: 2, printings: 0, photos: 0, standard: false })?.lines).toEqual([]);
+    expect(bandCounts({ titles: 3, limited: 2, printings: 1, photos: 0, standard: true })?.lines).toEqual([
+      '2 limited editions',
+      'plus a standard edition (1 printing)',
+    ]);
+  });
+
   it('shows titles first for an edition with several titles', () => {
     expect(bandCounts({ titles: 7, limited: 0, printings: 2, photos: 9 })).toEqual({
       value: 7,

@@ -5,6 +5,10 @@ import { Button, TextLink } from "@/components/Button";
 import { ActiveFilter, FilterChip, IncludesChip, VariantLabel } from "@/components/Chip";
 import PhotoTile from "@/components/PhotoTile";
 import EditionCard from "@/components/EditionCard";
+import PrintingsSection from "@/components/PrintingsSection";
+import type { PrintingTableRow } from "@/components/PrintingsTable";
+import { printingsSummary } from "@/app/lib/editionPage";
+import LimitedEditionCard, { StandardEditionCard } from "@/components/LimitedEditionCard";
 import YellowBand from "@/components/YellowBand";
 import FactGrid from "@/components/FactGrid";
 import EmptyState from "@/components/EmptyState";
@@ -38,7 +42,7 @@ const COLORS = [
 // Real photos only: the guide forbids placeholder or palette-coloured images.
 export const revalidate = 3600;
 
-type SamplePhoto = { src: string; credit: string | null; alt: string };
+type SamplePhoto = { id: number; src: string; credit: string | null; alt: string };
 
 async function getSamplePhotos(): Promise<SamplePhoto[]> {
   const { data, error } = await supabase
@@ -54,6 +58,7 @@ async function getSamplePhotos(): Promise<SamplePhoto[]> {
   }
 
   return data.map((p) => ({
+    id: p.id as number,
     src: getPhotoUrl(p.storage_path),
     credit: p.copyright_statement,
     alt: p.caption || "Sample photograph",
@@ -74,6 +79,13 @@ const TITLE_COLUMNS: Column<SampleTitle>[] = [
   { key: "first", label: "First published", width: "16%", mono: true },
   { key: "editions", label: "Editions", width: "10%", mono: true, align: "right" },
   { key: "publishers", label: "Publishers" },
+];
+
+// Printings of a standard edition, for the closed printings bar
+const SAMPLE_PRINTINGS: PrintingTableRow[] = [
+  { id: 1, name: "First printing", year: 1999, copies: null, differences: null, description: "First printing", facts: [], photos: [], expandable: false },
+  { id: 2, name: "Second printing", year: 2004, copies: null, differences: "New slipcase", description: "Second printing", facts: [], photos: [], expandable: false },
+  { id: 3, name: "Third printing", year: 2010, copies: null, differences: null, description: "Third printing", facts: [], photos: [], expandable: false },
 ];
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -158,6 +170,7 @@ export default async function StyleguidePage() {
         <div className="flex flex-wrap items-center gap-3">
           <Button href="#">View edition</Button>
           <Button variant="secondary">Source</Button>
+          <Button href="#" variant="outline">See printings ↓</Button>
           <Button disabled>Disabled</Button>
           <TextLink href="#">Text link</TextLink>
         </div>
@@ -181,6 +194,7 @@ export default async function StyleguidePage() {
           <IncludesChip>Clamshell box</IncludesChip>
           <VariantLabel>Edition of 26</VariantLabel>
           <VariantLabel>Numbered 250</VariantLabel>
+          <VariantLabel tone="neutral" wrap={false}>Not limited</VariantLabel>
         </div>
       </section>
 
@@ -234,6 +248,42 @@ export default async function StyleguidePage() {
             variants={["Lettered · 52", "Roman Numeral · 10", "Numbered · 350", "Artist · Limited to a 3-week ordering window"]}
           />
         </div>
+      </section>
+
+      <section id="standard-and-limited" className="flex scroll-mt-4 flex-col gap-5">
+        <Eyebrow>Standard and limited edition cards</Eyebrow>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+          <StandardEditionCard
+            chips={["Quarter cloth", "Slipcase"]}
+            printings={3}
+            photos={first ? [{ id: first.id, src: first.src, alt: first.alt, credit: first.credit }] : []}
+          />
+          <LimitedEditionCard
+            name="Lettered edition"
+            copies="Edition of 26"
+            year={2024}
+            description="Bound in full goatskin, signed by the illustrator."
+            photos={second ? [{ id: second.id, src: second.src, alt: second.alt, credit: second.credit }] : []}
+            href="#"
+          />
+          <LimitedEditionCard name="Numbered edition" copies="Edition of 500" href="#" />
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+          <StandardEditionCard chips={["Full cloth"]} />
+          <LimitedEditionCard name="Numbered edition" copies="Edition of 750" href="#" />
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+          <LimitedEditionCard name="Numbered edition" copies="Edition of 250" href="#" />
+        </div>
+        <p className="text-[13px] text-creme-gedempt">
+          The standard edition comes first, before the limited editions. Without printings it has no printings line
+          and no button. The row fills columns of at least 260 px, so a single card keeps its column width.
+        </p>
+        <PrintingsSection rows={SAMPLE_PRINTINGS} summary={printingsSummary(SAMPLE_PRINTINGS)} secondary />
+        <p className="text-[13px] text-creme-gedempt">
+          Next to limited editions the printings are a closed bar; a click on it, or &ldquo;See printings ↓&rdquo; on the
+          standard card above, opens it. Without limited editions the block is called &ldquo;Printings&rdquo; and stays open.
+        </p>
       </section>
 
       <section className="flex flex-col gap-5">

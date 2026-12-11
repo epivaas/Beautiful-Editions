@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-// Primary: Amber surface. Secondary: Crème outline. At most one primary button per block.
+// Primary: Amber surface. Secondary: Crème outline. Outline: Amber outline on a transparent surface, for an
+// action that stays on the page ("See printings ↓"). At most one primary button per block.
 const VARIANTS = {
   primary: "border-amber bg-amber font-bold text-inkt hover:bg-amber/90",
   secondary: "border-creme bg-transparent font-semibold text-creme hover:bg-creme/10",
+  outline: "border-amber bg-transparent font-semibold text-amber hover:bg-amber/10",
 } as const;
 
 const BASE =

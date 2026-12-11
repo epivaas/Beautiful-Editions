@@ -5,10 +5,12 @@ import { Suspense } from "react";
 import { getEditionPage, getEditionRedirect } from "@/app/lib/editionPageQuery";
 import {
   bandCounts,
+  printingsSummary,
   containsTitles,
   contributorsByRole,
-  toLimitedCards,
   toPrintingRows,
+  toVariantCards,
+  variantCardsHeading,
   worksOf,
 } from "@/app/lib/editionPage";
 import { collectPhotos, includesOf } from "@/app/lib/titlePage";
@@ -17,8 +19,8 @@ import YellowBand from "@/components/YellowBand";
 import PhotoMosaic from "@/components/PhotoMosaic";
 import PhotoLightbox from "@/components/PhotoLightbox";
 import FactGrid from "@/components/FactGrid";
-import LimitedEditionCard from "@/components/LimitedEditionCard";
-import PrintingsTable from "@/components/PrintingsTable";
+import LimitedEditionCard, { StandardEditionCard } from "@/components/LimitedEditionCard";
+import PrintingsSection, { PRINTINGS_ID } from "@/components/PrintingsSection";
 import TitleChips from "@/components/TitleChips";
 import EditionCredits, { joinNames } from "@/components/EditionCredits";
 import IncludesBar from "@/components/IncludesBar";
@@ -65,7 +67,10 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
   ];
   const role = contributorsByRole(edition.edition_contributors);
   const subs = edition.sub_editions ?? [];
-  const limited = toLimitedCards(subs, edition.title, edition.publication_year);
+  // The edition itself as the first card when it has a physical form of its own, then the limited editions
+  const cards = toVariantCards(edition, subs);
+  const standard = cards.find((c) => c.kind === "standard") ?? null;
+  const limited = cards.filter((c) => c.kind === "limited");
   const printings = toPrintingRows(subs, edition.title);
   // All photos of the edition and its sub-editions, main photo first
   const photos = collectPhotos([{ ...edition, edition_contributors: null }]);
@@ -79,6 +84,7 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
     limited: limited.length,
     printings: printings.length,
     photos: photos.length,
+    standard: standard !== null,
   });
 
   // Some names in the database end with a space
@@ -86,6 +92,10 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
   const crumbLabel = [publisherName, edition.publication_year].filter(Boolean).join(", ");
   // Loose links in the facts grid: 44 px tap target on phones
   const FACT_LINK = "inline-flex min-h-11 items-center text-amber hover:underline sm:min-h-0";
+  // With a standard card, the facts below describe the standard edition (DESIGN.md, Editiepagina)
+  const standardTag = standard && (
+    <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-creme-gedempt">Standard edition</span>
+  );
 
   return (
     <div className="flex flex-col gap-12">
@@ -159,9 +169,12 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
         <IncludesBar items={includes} />
 
         <section aria-labelledby="publication" className="flex flex-col gap-3.5">
-          <h2 id="publication" className="text-[26px] leading-8">
-            Publication
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="publication" className="text-[26px] leading-8">
+              Publication
+            </h2>
+            {standardTag}
+          </div>
           <FactGrid
             items={[
               {
@@ -206,9 +219,12 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
         </section>
 
         <section aria-labelledby="physical" className="flex flex-col gap-3.5">
-          <h2 id="physical" className="text-[26px] leading-8">
-            Physical description
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="physical" className="text-[26px] leading-8">
+              Physical description
+            </h2>
+            {standardTag}
+          </div>
           <FactGrid
             items={[
               { label: "Binding", value: edition.binding_type },
@@ -231,45 +247,30 @@ export default async function EditionPage({ params, searchParams }: PageProps) {
         )}
       </div>
 
-      {limited.length > 0 && (
+      {cards.length > 0 && (
         <section aria-labelledby="limited" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="limited" className="text-[26px] leading-8">
-              Limited editions
+              {variantCardsHeading(cards)}
             </h2>
             <span className="font-mono text-[13px] text-creme-gedempt">
               {limited.length} {limited.length === 1 ? "limited edition" : "limited editions"}
             </span>
           </div>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
-            {limited.map((card) => (
-              <LimitedEditionCard key={card.id} {...card} />
-            ))}
+            {cards.map((card) =>
+              card.kind === "standard" ? (
+                <StandardEditionCard key="standard" {...card} printingsTarget={PRINTINGS_ID} />
+              ) : (
+                <LimitedEditionCard key={card.id} {...card} />
+              )
+            )}
           </div>
         </section>
       )}
 
-      {printings.length > 0 && (
-        <section aria-labelledby="printings" className="flex flex-col gap-3.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="printings" className="text-[26px] leading-8">
-              Printings
-            </h2>
-            <span className="font-mono text-[13px] text-creme-gedempt">
-              {printings.length} {printings.length === 1 ? "printing" : "printings"}
-            </span>
-          </div>
-          {printings.some((p) => p.expandable) && (
-            <p className="m-0 text-[13px] text-creme-gedempt">
-              <span aria-hidden="true" className="text-amber">
-                ▶
-              </span>{" "}
-              Open a row for details and photos
-            </p>
-          )}
-          <PrintingsTable rows={printings} />
-        </section>
-      )}
+      {/* With a standard card the printings are a side matter: a closed bar (DESIGN.md, Editiepagina: Printings) */}
+      <PrintingsSection rows={printings} summary={printingsSummary(printings)} secondary={standard !== null} />
     </div>
   );
 }
