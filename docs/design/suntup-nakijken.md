@@ -1,9 +1,10 @@
 # Suntup: beslissingen vóór de correctie
 
 Beslist door Eric; verwerkt in `datacorrectie-edities-voorstel.csv` (SU-001 t/m SU-096). Wijzigen: pas de rij in het csv aan en genereer opnieuw:
-`node scripts/genereer-patroon-a.mjs --uitgever "Suntup Editions" --prefix su --bestand suntup --porties 10`.
+`node scripts/genereer-patroon-a.mjs --uitgever "Suntup Editions" --prefix su --bestand suntup --porties 10` (porties 01 t/m 07), daarna
+`node scripts/genereer-patroon-a.mjs --uitgever "Suntup Editions" --prefix su --bestand suntup --porties 12 --vanaf SU-063 --eerste 8` (porties 08 t/m 10).
 
-**Nog te beslissen: niets.** Alle 96 groepen zitten in de scripts: `datacorrectie-suntup-01.sql` (proef) t/m `-11.sql`, en `datacorrectie-suntup-herstel.sql`. Suntup heeft geen foto's in de database.
+**Nog te beslissen: niets.** Alle 96 groepen zitten in de scripts: `datacorrectie-suntup-01.sql` (proef) t/m `-10.sql`, en `datacorrectie-suntup-herstel.sql`. Suntup heeft geen foto's in de database.
 
 ## a. Soort onbekend (5 groepen): akkoord, Roman Numeral Edition (zeker)
 
@@ -66,11 +67,12 @@ SU-005 S193, SU-006 S196, SU-008 S200, SU-009 S203, SU-011 S207, SU-012 S210, SU
 **oplage 26 (64)**: Lettered Edition: 26 exemplaren, label zegt niet "lettered"
 SU-007 S199, SU-008 S202, SU-009 S205, SU-011 S208, SU-012 S212, SU-013 S214, SU-014 S216, SU-015 S218, SU-016 S221, SU-017 S223, SU-018 S226, SU-020 S232, SU-021 S235, SU-022 S238, SU-023 S240, SU-024 S243, SU-025 S245, SU-028 S254, SU-029 S257, SU-030 S260, SU-031 S263, SU-032 S266, SU-033 S269, SU-034 S272, SU-037 S281, SU-038 S284, SU-039 S288, SU-041 S295, SU-044 S304, SU-045 S307, SU-046 S310, SU-047 S313, SU-048 S316, SU-053 S331, SU-055 S337, SU-056 S340, SU-058 S346, SU-059 S349, SU-060 S351, SU-062 S357, SU-063 S359, SU-065 S365, SU-066 S368, SU-067 S370, SU-068 S373, SU-069 S375, SU-070 S378, SU-071 S380, SU-072 S384, SU-073 S387, SU-074 S391, SU-075 S394, SU-077 S398, SU-078 S401, SU-079 S404, SU-083 S415, SU-085 S419, SU-086 S422, SU-090 S432, SU-091 S434, SU-092 S437, SU-094 S443, SU-095 S445, SU-096 S447
 
-**dust jacket (57)**: Artist Edition: enige editie met stofomslag
-SU-004 S191, SU-005 S194, SU-008 S201, SU-009 S204, SU-012 S211, SU-015 S217, SU-016 S220, SU-018 S225, SU-020 S231, SU-021 S234, SU-024 S242, SU-028 S253, SU-030 S259, SU-031 S262, SU-032 S265, SU-033 S268, SU-034 S271, SU-035 S274, SU-036 S277, SU-037 S280, SU-038 S283, SU-039 S287, SU-040 S291, SU-041 S294, SU-042 S297, SU-043 S300, SU-044 S303, SU-045 S306, SU-046 S309, SU-047 S312, SU-048 S315, SU-050 S321, SU-051 S324, SU-052 S327, SU-053 S330, SU-055 S336, SU-056 S339, SU-058 S345, SU-059 S348, SU-062 S356, SU-065 S364, SU-066 S367, SU-068 S372, SU-070 S377, SU-072 S383, SU-073 S386, SU-074 S390, SU-075 S393, SU-077 S397, SU-078 S400, SU-079 S403, SU-083 S414, SU-085 S418, SU-086 S421, SU-090 S431, SU-092 S436, SU-094 S442
+**dust jacket (56)**: Artist Edition: enige editie met stofomslag
+SU-004 S191, SU-005 S194, SU-008 S201, SU-009 S204, SU-012 S211, SU-016 S220, SU-018 S225, SU-020 S231, SU-021 S234, SU-024 S242, SU-028 S253, SU-030 S259, SU-031 S262, SU-032 S265, SU-033 S268, SU-034 S271, SU-035 S274, SU-036 S277, SU-037 S280, SU-038 S283, SU-039 S287, SU-040 S291, SU-041 S294, SU-042 S297, SU-043 S300, SU-044 S303, SU-045 S306, SU-046 S309, SU-047 S312, SU-048 S315, SU-050 S321, SU-051 S324, SU-052 S327, SU-053 S330, SU-055 S336, SU-056 S339, SU-058 S345, SU-059 S348, SU-062 S356, SU-065 S364, SU-066 S367, SU-068 S372, SU-070 S377, SU-072 S383, SU-073 S386, SU-074 S390, SU-075 S393, SU-077 S397, SU-078 S400, SU-079 S403, SU-083 S414, SU-085 S418, SU-086 S421, SU-090 S431, SU-092 S436, SU-094 S442
 
 Verder beslist:
 - SU-007 S198: Numbered Edition, zeker (de database zei Artist, geen stofomslag). S199 blijft Lettered.
+- SU-015 S217: Numbered Edition, zeker. De notes zeggen "The Numbered Edition (250 copies"; eerder als Artist gegokt op de stofomslag. Gevonden bij de droogloop van portie 3.
 - SU-056 S338: Numbered Edition, zeker (de database zei Standard, uit "not a standard clamshell").
 
 ## Proefgroepen (portie 01)
@@ -79,3 +81,7 @@ Geen enkele Suntup-groep heeft foto's, dus een proef met foto's kan niet. Daarom
 
 - **SU-002 Misery** (editie 426, 3 subedities): de labels noemen alle drie de edities zelf (Numbered, Artist met stofomslag, Lettered), dus het voorstel is zeker. Toont of het script de gewone vorm goed doet.
 - **SU-039 Charlie and the Chocolate Factory** (editie 463, 4 subedities): één van elke soort gok (positie, stofomslag, oplage 26) plus een Roman Numeral (I-X). Toont de nieuwe soort en hoe gokken er op de site uitzien.
+
+## Controle met de notes
+
+De notes van de edities noemen bij 225 subedities soort en oplage samen ("The Numbered Edition (250 copies"). 224 kloppen met het voorstel (waarvan 201 gokken); alleen S217 sprak het tegen en is aangepast.

@@ -94,7 +94,7 @@ insert into su_sub values
   ('SU-013', 437, 214, 'Lettered', 'Lettered Edition', null),
   ('SU-014', 438, 215, 'Numbered', 'Numbered Edition', null),
   ('SU-014', 438, 216, 'Lettered', 'Lettered Edition', null),
-  ('SU-015', 439, 217, 'Artist', 'Artist Edition', null),
+  ('SU-015', 439, 217, 'Numbered', 'Numbered Edition', null),
   ('SU-015', 439, 218, 'Lettered', 'Lettered Edition', null),
   ('SU-016', 440, 219, 'Numbered', 'Numbered Edition', null),
   ('SU-016', 440, 220, 'Artist', 'Artist Edition', null),
