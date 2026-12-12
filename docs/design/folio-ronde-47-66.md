@@ -1,6 +1,6 @@
 # Folio: de laatste ronde (de "47" en de "66")
 
-Onderzoek van 2026-12-11, besluiten van Eric op 2026-12-11 en 2026-12-12 (zie onderaan). **Stand 2026-12-12: ronde C1 is gedraaid (32 edities, porties 01 tot 05); verder is er in de database nog niets gewijzigd.** Zie "Stand na C1" hieronder. De gegevens per editie en subeditie staan in `folio-ronde-47-66.csv` (puntkomma's, één rij per subeditie of voorgestelde subeditie).
+Onderzoek van 2026-12-11, besluiten van Eric op 2026-12-11 en 2026-12-12 (zie onderaan). **Stand 2026-12-12: ronde C1 (32 edities) en ronde C2 (30 edities, 59 subedities) zijn gedraaid; verder is er in de database nog niets gewijzigd.** Zie "Stand na C2" hieronder. Voorstellen: ronde D (de kleine groepen, hieronder) en de Letterpress Shakespeare (`folio-letterpress-shakespeare.md`). De gegevens per editie en subeditie staan in `folio-ronde-47-66.csv` (puntkomma's, één rij per subeditie of voorgestelde subeditie).
 
 Na ronde A, ronde 2 en Lettered zijn nog **114 Folio-edities limited gemarkeerd**:
 
@@ -11,6 +11,18 @@ Na ronde A, ronde 2 en Lettered zijn nog **114 Folio-edities limited gemarkeerd*
 | Rest | 3 | E3326 Bible (FS-003, al beslist), E2743 Pepys (alleen twee printings), E3127 The Temple of Flora (alleen één printing) |
 
 De laatste twee vallen buiten deze opdracht. Ze horen bij categorie 1 of 2 van groep A: een limited vlag op een editie die alleen gewone printings heeft.
+
+## Stand na C2 (2026-12-12)
+
+Nagekeken op de live gegevens (alleen gelezen): nog **52 Folio-edities limited gemarkeerd** (82 min de 30 van C2). Alle 59 nieuwe subedities van C2 staan precies zoals in het csv (soort, naam, oplage, label, notes, nummer, volgorde); alle 403 foto's staan op C.1, geen enkele C2-editie is nog limited. Nog 4 limited edities hebben geen subeditie: E796, E1277 (vlag), E2889 en E3423 (B3). De tijdelijke "of editievlag" in het limited-filter is dus nog nodig, tot ook die vier verwerkt zijn.
+
+| Ronde | Aantal | Edities | Stand |
+|---|---|---|---|
+| LS | 39 | E2984 … E3551 (lijst hieronder bij "Stand na C1") | Voorstel in `folio-letterpress-shakespeare.md`; vragen open. |
+| B3 | 3 | E2889, E3179, E3423 | Patroon B ronde 3. |
+| FS-003 | 1 | E3326 | Eigen correctie, samen met E3423. |
+| apart | 2 | E2743, E3127 | Voorstellen hieronder, wachten op Eric. |
+| D | 7 | E796, E1277, E327, E2003, E3267, E3348, E3400 | Voorstel "ronde D" hieronder; vragen open. |
 
 ## Stand na C1 (2026-12-12)
 
@@ -230,7 +242,9 @@ Een streepje bij de portie betekent: nog niet in een script.
 
 ## Ronde C2: de limited edities met twee soorten exemplaren
 
-Generator: `scripts/genereer-folio-c2.mjs` (test: `tests/genereerFolioC2.test.ts`). Hij leest de rijen met ronde = C2 en schrijft deze scripts (niet gedraaid):
+**Gedraaid op 2026-12-12: porties 01 tot 05, 30 edities, 59 subedities.** Nagekeken op de live gegevens (alleen gelezen): elke subeditie is gelijk aan het csv, alle 403 foto's staan op C.1 en geen editie is nog limited. Het logboek `datacorrectie_fs_c2` en de back-ups blijven staan tot Eric ze opruimt.
+
+Generator: `scripts/genereer-folio-c2.mjs` (test: `tests/genereerFolioC2.test.ts`). Hij leest de rijen met ronde = C2 en schrijft deze scripts:
 
 - `datacorrectie-folio-c2-01.sql`: de proef, E3084 Liber Bestiarum (14 foto's, Numbered en Lettered).
 - `-02`: E3666 The Door in the Wall, met één subeditie (zie hieronder).
@@ -336,13 +350,11 @@ Geen tegenstrijdigheid: in het csv en in de tabel met besluiten staan beide al i
 ## Volgorde vanaf nu
 
 1. **C1**: gedraaid op 2026-12-12 (proef E3772 en porties 02 tot 05, 32 edities).
-2. **C2** (30 edities: de 28, E3295 en E3424; E3666 met één subeditie in een eigen portie): scripts klaar, niet gedraaid. Eerst de proef E3084, dan 02 (E3666), dan 03 tot 05.
+2. **C2** (30 edities: de 28, E3295 en E3424; E3666 met één subeditie in een eigen portie): gedraaid op 2026-12-12.
 3. **Apart**: E3127 met E3360, en E2743 Pepys (voorstellen hieronder).
-4. **Vlag**: E796 en E1277, plus E327 en E2003 (klein).
-5. **Dubbels**: E3400 (S7329) en S7566 bij E3085.
-6. **Heruitgave**: E3267 en E3348.
-7. **Patroon B ronde 3**: E2889, E3423, E3179, en het letterpress-deel van E3085.
-8. **Letterpress Shakespeare** (LS).
+4. **Ronde D** (voorstel hieronder): E796 en E1277 (vlag), E327 en E2003 (klein), E3400 (dubbel S7329), E3267 en E3348 (heruitgave). S7566 bij E3085 gaat mee met E3085 (zie `folio-letterpress-shakespeare.md`).
+5. **Patroon B ronde 3**: E2889, E3423, E3179, en misschien E3085 (vraag 7 in `folio-letterpress-shakespeare.md`).
+6. **Letterpress Shakespeare** (LS).
 
 ## Voorstel: E3127 The Temple of Flora en het portfolio 1730
 
@@ -450,13 +462,224 @@ Voorstel:
 - **E2743 wordt een container**: vlag false, oplage leeg.
 - **Nummer:** de catalogusnummers blijven gewoon zoals ze zijn (regel van §5). S6228 houdt dus 1143.1, en 1143.2 verdwijnt met S6229. Wil je het zoals in C1 (één limited subeditie met het hele nummer 1143), dan wordt S6228 hernummerd. Dat is de enige plek waar een bestaand nummer zou veranderen.
 
+## Voorstel: ronde D, de kleine groepen (2026-12-12)
+
+Zeven edities: E796 en E1277 (vlag), E327 en E2003 (klein), E3267 en E3348 (heruitgave) en E3400 (dubbel). Alles hieronder is live gelezen op 2026-12-12 (alleen lezen). Er is nog niets gegenereerd of gedraaid. Per editie: wat verandert (voor en na), en wat niet verandert. Bestaande catalogusnummers blijven zoals ze zijn (regel van §5).
+
+### E796 Jayant Madhvani (342.7, 1973)
+
+Nu: limited gemarkeerd, geen oplage, geen subeditie, 29 foto's op de editie. Volgens de notes is het een privéopdracht die nooit verkocht werd; de oplage is onbekend.
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| E796 | is_limited_edition | true | false |
+
+Verder verandert er niets: de oplage blijft leeg, de foto's blijven op de editie en er komt geen subeditie. Dat is normaal: 1210 gewone Folio-edities hebben geen subeditie.
+
+### E1277 Remembrance of Things Past (481.5, 1981)
+
+Nu: limited gemarkeerd, oplage 1000, geen subeditie, geen foto's. De notes: *"This is a separate impression of 1000 copies of the edition published by Chatto and Windus in 1981"*.
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| E1277 | is_limited_edition | true | false |
+| E1277 | limited_edition_count | 1000 | leeg |
+
+De 1000 blijft in de notes staan. Er komt geen subeditie.
+
+### E327 The Earliest Chemical Industry (12.5, 1948)
+
+Nu: limited gemarkeerd met oplage 1100.
+- S94 (12.5.1): niet limited, label "normal variant", 23 foto's.
+- S95 (12.5.2): Limited, 100 exemplaren in morocco, gesigneerd, zonder naam.
+
+De notes: *"1,100 copies were printed in total (1,000 in full red buckram plus the 100 signed red-morocco copies)"*.
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| E327 | is_limited_edition | true | false |
+| E327 | limited_edition_count | 1100 | leeg |
+| S95 | name | — | "Limited Edition" |
+
+Ongewijzigd:
+- S94: nummer, label en 23 foto's;
+- S95: soort Limited, oplage 100, label, band, slip case en nummer.
+
+De pagina toont daarna "Standard and limited editions": een Standard-kaart (de editie, met 1 printing) en de Limited Edition 100. Het totaal van 1100 blijft in de notes.
+
+### E2003 The First Folio of Shakespeare, Norton Facsimile (1087.7, 2001)
+
+Nu: limited gemarkeerd, geen oplage, geen foto's.
+- S4361 (1087.7.1): limited, zonder soort en zonder naam. Label *"First printing: 2001, limited edition facsimile of the First Folio (1623); limitation count not confirmed."*
+- S6832 (1087.7.2): niet limited. Label *"Reissued/reprinted: 2006, as a genuine non-limited trade reissue — different binding materials and colours, with no limitation colophon."*
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| E2003 | is_limited_edition | true | false |
+| S4361 | limited_state_id | — | Limited (8) |
+| S4361 | name | — | "Limited Edition" |
+
+Ongewijzigd:
+- S4361: oplage leeg (onbekend, nooit geschat) en het label met "limitation count not confirmed" (jouw keuze "bewaren" in de tweede opschoning);
+- S6832: blijft een printing.
+
+De pagina toont daarna een Standard-kaart (de editie met slip case, 1 printing: S6832) en de Limited Edition zonder oplage. 1087.7 is een zelf toegekend nummer; dat staat al in de notes.
+
+### E3267 The Holy Land, Egypt and Nubia (1637.0, 2010)
+
+Nu: limited gemarkeerd, geen oplage, 14 foto's op de editie.
+- S7185 (1637.1): limited, zonder soort, naam of oplage, 0 foto's.
+- S7186 (1637.2): niet limited, de heruitgave van 2014 in 377 × 277 mm, 1 foto.
+
+De edition statement: *"limited to 1000 numbered copies for sale to members of the Folio Society and 20 lettered copies which are not for sale"*.
+
+Besluit van 2026-12-11: de heruitgave wordt een eigen gewone editie zonder nieuw catalogusnummer; de printing verhuist en houdt haar nummer. Volgens "Lettered altijd een eigen subeditie" komt er ook een Lettered bij.
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| E3267 | is_limited_edition | true | false |
+| E3267 | foto's | 14 | 0 (naar S7185, hoofdfoto blijft) |
+| S7185 | limited_state_id / name | — / — | Numbered (2) / "Numbered Edition" |
+| S7185 | limited_edition_count | — | 1000 |
+| S7185 | impression_label | "2010 limited edition: 1000 numbered copies for sale to members and 20 lettered copies not for sale" | "Limited to 1000 numbered copies" |
+| S7185 | foto's | 0 | 14 |
+| nieuw | Lettered | — | "Lettered Edition", oplage 20, label "20 lettered copies not for sale", nummer **1637.3** (vraag 1), volgorde 2, geen fysieke velden of foto's |
+| S7186 | edition_id | 3267 | de nieuwe editie |
+| S7186 | sequence_number | 2 | 1 |
+| S7186 | catalogue_number | 1637.2 | 1637.2 (blijft) |
+
+De nieuwe gewone editie (alle velden):
+
+| Veld | Waarde |
+|---|---|
+| title | "The Holy Land, Egypt and Nubia" |
+| publisher, series, language | zoals E3267 (The Folio Society, geen reeks, English) |
+| publication_year | 2014 |
+| catalogue_number | leeg (vraag 2) |
+| is_limited_edition / limited_edition_count | false / leeg |
+| size_dimensions | "377 × 277 × 34–36 mm" |
+| pages_description | "2 vols: [i–vi], [1] 2–284 [285–290]; [i–vi], [1] 2–258 [259–266]" |
+| binding_type | "Full canvas" (zoals S7186) |
+| slipcase | true |
+| printer / binder | "PiginiGroup" / "PiginiGroup" |
+| typeface, sequence_number en de rest | leeg |
+| notes | *"First printing reissued [i.e. second impression]: 2014. Now measuring 377 × 277 × 34–36 mm with pagination [i–vi], [1] 2–284 [285–290] for the first volume and [i–vi], [1] 2–258 [259–266] for the second. Printed and bound by PiginiGroup. Red slip cases. Printed without limitation in a further reduced format (Folio 78, under catalogue number 1637)."* |
+| werk | 1876, zoals E3267 |
+| bijdragers | de twee illustratoren van E3267 (1680 en 1681) |
+
+Ongewijzigd:
+- de notes van E3267: de Folio 78-tekst, die de heruitgave ook beschrijft;
+- de fysieke velden van E3267: die blijven op de container, zoals in C1 en C2.
+
+De opmerking van u/wcarter over de rode slip cases van 52,2 × 36 cm gaat over het grote formaat van 2010, dus die blijft bij E3267.
+
+### E3348 Candide or Optimism (1718, 2011)
+
+Nu: limited gemarkeerd, geen oplage, geen foto's op de editie.
+- S7275 (1718.1): limited, zonder soort, naam, oplage of fysieke velden, 15 foto's.
+- S7276 (1718.2): niet limited, de heruitgave van 2016 in een kleiner formaat.
+
+De notes: *"Limited to 1000 copies for sale to members of the Folio Society, and 25 lettered copies not for sale; each signed by Blake."* Er staat "Limited", niet "numbered".
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| E3348 | is_limited_edition | true | false |
+| S7275 | limited_state_id / name | — / — | Limited (8) / "Limited Edition" |
+| S7275 | limited_edition_count | — | 1000 |
+| S7275 | impression_label | "First printing: 2011, limited, signed by Quentin Blake" | "Limited to 1000 copies, each signed by Quentin Blake" (vraag 3) |
+| S7275 | binding_type, slipcase, size_dimensions, typeface | leeg | "Full leather", true, "266 × 222 × 27 mm.", "Garamond" (van de editie, zoals in C1) |
+| nieuw | Lettered | — | "Lettered Edition", oplage 25, label "25 lettered copies not for sale", nummer **1718.3** (vraag 1), volgorde 2 |
+| S7276 | edition_id | 3348 | de nieuwe editie |
+| S7276 | sequence_number | 2 | 1 |
+| S7276 | catalogue_number | 1718.2 | 1718.2 (blijft) |
+
+De nieuwe gewone editie:
+
+| Veld | Waarde |
+|---|---|
+| title | "Candide or Optimism" |
+| publisher, series, language | zoals E3348 |
+| publication_year | 2016 |
+| catalogue_number | leeg (vraag 2) |
+| is_limited_edition / limited_edition_count | false / leeg |
+| size_dimensions | "253 × 190 × 22 mm" |
+| binding_type | "Full cloth" |
+| slipcase | true |
+| printer / binder | "Memminger MedienCentrum" / "Real Lachenmaier" |
+| pages_description, typeface en de rest | leeg (niet bekend) |
+| notes | *"First printing reissued [second impression]: 2016, printed without limitation in a reduced format with a new binding: full grey cloth blocked in silver, blue and black; black endleaves; grey slip case (Folio 78, under catalogue number 1718). u/wcarter dates this reissue to 2015."* |
+| werk | 1978, zoals E3348 |
+| bijdragers | Blake (Illustrator), 1404 (Translator), 1554 (Introduction), zoals E3348 |
+
+Opgemerkt: de notes van E3348 eindigen met een puntkomma (*"… the 2016 second-impression date otherwise used here;"*). Daar is tekst afgebroken. Dat hoort bij een volgende opschoning.
+
+### E3400 South Polar Times (1770, 2012)
+
+Nu: limited gemarkeerd met oplage 1000, geen foto's op de editie.
+- S7328 (1770.1): Limited 1000, zonder naam, 15 foto's.
+- S7329 (2168.0): niet limited, 0 foto's: de gewone uitgave van 2018, die al als eigen editie bestaat (E3799, 2168.0, 12 foto's, geen subedities, zelfde werk 2028).
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| E3400 | is_limited_edition | true | false |
+| E3400 | limited_edition_count | 1000 | leeg |
+| S7328 | name | — | "Limited Edition" |
+| S7328 | impression_label | "2012 limited edition: 12 facsimile issues in grey cloth box with magnetic clasp plus commentary volume in slip case; limited to 1000 copies" | "Limited to 1000 copies" (vraag 4) |
+| S7329 | | bestaat | weg |
+
+**Wat er in S7329 zit, naast de andere subeditie S7328 en naast E3799** (gelezen op 2026-12-12, niets gewijzigd). Lege cel = dat veld bestaat niet bij een editie.
+
+| Veld | S7329 (weg) | S7328 (blijft, bij E3400) | E3799 (de editie 2168) |
+|---|---|---|---|
+| id | 7329 | 7328 | 3799 |
+| edition_id | 3400 | 3400 |  |
+| impression_number | — | — |  |
+| impression_label | "2018 single-volume standard edition, introduced by Ann Savours, printed and bound by Neografia in full printed and blocked cloth (item 2168)" | "2012 limited edition: 12 facsimile issues in grey cloth box with magnetic clasp plus commentary volume in slip case; limited to 1000 copies" | (title: "South Polar Times") |
+| publication_year | — | — | 2018 |
+| limitation_number | — | — |  |
+| isbn | — | — | — |
+| details | — | — | — |
+| sequence_number | 2 | 1 | 2293 |
+| catalogue_number | "2168.0" | "1770.1" | "2168.0" |
+| is_limited_edition | false | true | false |
+| limited_edition_count | — | 1000 | — |
+| publisher_url | — | — | — |
+| slipcase | true | true | true |
+| dustjacket | false | false | false |
+| clamshell | false | false | false |
+| size_dimensions | "282 × 216 × 58 mm." | "275 × 208 × 8–15 mm (facsimiles); 282 × 214 × 25 mm (commentary)" | "282 × 216 × 58 mm." |
+| binding_type | "Full cloth" | "Card covers" | "Full cloth" |
+| typeface | "Walbaum" | "Walbaum" | "Walbaum" |
+| limited_state_id | — | Limited (8) |  |
+| name | — | — |  |
+| pages_description | — | — | "Pp. [i–vii] viii–xxvi [xxvii–xxviii], [1–653] 654–659 [660]" |
+| printer | — | — | "Neografia" |
+| binder | — | — | "Neografia" |
+| notes | — | — | (Folio 78-tekst, zie hieronder) |
+| count_note | — | — |  |
+De notes van E3799: *"South Polar times, introduced by Ann Savours. … Printed and bound by Neografia in full printed and blocked cloth; pale blue endleaves. Pale blue slip case … Reproduces in facsimile the 12 issues of the magazine that were produced during the Discovery and Terra Nova expeditions. Based on the 2012 limited edition."*
+
+S7329 heeft niets wat E3799 niet heeft. Formaat, band, letter en slip case zijn gelijk, en E3799 heeft daarnaast de paginering, de drukker en de notes. Het nummer 2168.0 staat daarna alleen nog op E3799. De editie E3400 blijft apart van E3799: het formaat verschilt (twaalf losse nummers en een commentaardeel tegen één band). De notes van E3400 verwijzen al naar 2168.
+
+### Vragen bij ronde D
+
+1. **Nummer van de Lettered bij E3267 en E3348.** 1637.2 en 1718.2 verhuizen met de heruitgave. Mijn voorstel: de Lettered krijgt **1637.3 en 1718.3** (vrij, nagekeken). De andere mogelijkheid: de heruitgave hernummeren, zodat de Lettered .2 krijgt zoals in C2, maar dan verandert een bestaand nummer.
+2. **Catalogusnummer van de nieuwe gewone editie.** Ik lees "zonder nieuw catalogusnummer" als: het veld blijft leeg, en de printing houdt 1637.2 of 1718.2. Klopt dat, of moet de editie het nummer van haar printing dragen?
+3. **Label bij Candide.** De bron zegt *"each signed by Blake"*. Is "Limited to 1000 copies, each signed by Quentin Blake" goed, of liever letterlijk "… each signed by Blake"?
+4. **Labels bij E3400 en E327.** Het label van S7328 wordt "Limited to 1000 copies" (Folio 78: *"Limited to 1000 copies."*), zoals in C1; de beschrijving staat al in de notes van E3400. Mag dat? Bij E327 laat ik het label van S95 staan: dat is de tekst van de colofon. En S94 houdt "normal variant", tenzij je liever "First printing: 1948" hebt.
+5. **Foto's van E327.** De 23 foto's staan op de printing S94. De Standard-kaart toont de foto's van de editie zelf (nu geen). Blijven ze op S94 (voorstel), of gaan ze naar de editie? Uit de foto's zelf blijkt niet altijd of het de buckram- of de morocco-uitgave is.
+
+**Hoe het script eruit zou zien.** Eén script met een droogloop, een back-up en een herstelscript, zoals C2. Het controleert vooraf of de nummers 1637.3 en 1718.3 vrij zijn, en of een andere tabel naar S7329 verwijst. Twee nieuwe edities en twee verhuizende printings is meer dan in C1 en C2; daarom zou ik E3267 en E3348 in een eigen portie zetten, na een portie met de vijf eenvoudige (E796, E1277, E327, E2003, E3400).
+
 ## Nog open
 
 1. **De 34 subedities met 407.** Ze staan bij de afzonderlijke toneelstukken ("[Another issue]: 1976, issued together with the other 36 plays as part of The Folio Press Shakespeare box set … see item 407"), met nummer 407 of 407.0. Ze bleven in C1 onaangeroerd; E874 heeft nu zelf S8150 (407.0). Vraag: blijven ze zo, of later opruimen zodat ze naar E874 verwijzen in plaats van zelf het nummer te dragen? Geen haast.
 2. **E2743 Pepys** (voorstel hieronder): blijft het nummer van de Limited Edition 1143.1, of wordt het 1143 zoals in C1? En akkoord dat S6229 (Smith Settle, 1143.2) verdwijnt en als zin in de notes van S6228 komt?
 3. **E3127 The Temple of Flora en het portfolio 1730** (voorstel hieronder): akkoord dat S7243 (bij E3127, dubbel van E3360) en S7286 (bij E3360, met het nummer 1501.0 van de limited) verdwijnen? En dat E3127 daarna Numbered 1501.1 (1980, met de count_note over 600) en Lettered 1501.2 (25) krijgt?
 4. **Werkopmerkingen in de notes en de fysieke velden**: beoordeeld; de scripts `notes-opruimen-2-01.sql` t/m `-04.sql` zijn klaar om te draaien (eerst als droogloop).
-5. **C2**: beslist en klaar om te draaien (eerst als droogloop). Alle lettered krijgen "not for sale"; de acht met "hors (de) commerce" houden die formulering in de notes.
+5. **C2**: gedraaid op 2026-12-12 en nagekeken.
+6. **Ronde D**: vijf vragen, onderaan het voorstel hierboven.
+7. **Letterpress Shakespeare**: acht vragen, in `folio-letterpress-shakespeare.md`.
 
 ## Werkopmerkingen: tweede opschoning (voorstel, 2026-12-12)
 
