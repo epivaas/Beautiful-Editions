@@ -134,3 +134,15 @@ Voor elke portie:
   - geen andere tabel verwijst naar een subeditie die weggaat.
 - Controles achteraf: dezelfde als in C2.
 - Een herstelscript.
+
+## Besluiten van Eric (2026-12-12) en scripts
+
+38 edities, zonder E3085 (die gaat mee met B3, zie `folio-ronde-47-66.md`).
+
+1. Groep D krijgt geen Lettered. Label "Limited to 1000 numbered copies"; de nuance "numbered in harmony …" staat in de notes van .1, niet in count_note. Waar de notes de colofon citeren, wordt dat "The leaf following the title-page reads in part ‘…’."; anders "Only 1000 copies printed, numbered in harmony with earlier volumes in the series."
+2. De Lettered krijgt .2. De oude .2 gaat weg en de nieuwe .2 komt erbij, in dezelfde transactie.
+3. Alle .1 worden Numbered. In de notes van .1 staat de zin over het begeleidingsdeel: *"Issued in a two-volume clamshell box with a companion volume: the Oxford University Press edition of the same text in a special Folio binding, which was available to purchase separately in 2016."*
+4. De vier van 2007 (E2984, E3003, E3011, E3038): .1 krijgt clamshell true en slipcase false. De editie krijgt dezelfde correctie, en achteraan haar notes de maat van het begeleidingsdeel uit Folio 78: 222 × 142 × 30 mm (Hamlet), 222 × 143 × 31 mm (King Lear), 222 × 143 × 26 mm (Macbeth), 222 × 142 × 31 mm (Othello).
+5. Eerst een proef met E3052 The Tempest, daarna porties van hoogstens 10.
+
+Gegenereerd met `scripts/genereer-folio-ls.mjs` (momentopname `folio-ls-stand.json`): `datacorrectie-folio-ls-01.sql` (proef E3052) en `-02.sql` t/m `-05.sql` (10, 9, 9, 9 edities), elk met een eigen `-herstel.sql`, droogloop en back-up (`datacorrectie_fs_ls_*`). Na alle porties: 38 containers, 50 subedities (38 Numbered, 12 Lettered), 0 begeleidingsdelen. Getest op een kopie van het schema (PGlite): elke portie heen en terug, plus foutgevallen (een verwijzing naar een begeleidingsdeel, een bezet nummer, gewijzigde notes, een gewijzigde soort).
