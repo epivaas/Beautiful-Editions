@@ -228,78 +228,115 @@ Een streepje bij de portie betekent: nog niet in een script.
 | 04 | E4211 | The Three-Body Problem Trilogy | 2578 | 750 | Limited | Limited to 750 copies |  |
 | 04 | E4219 | Grimms' Fairy Tales | 2587 | 500 | Limited | Limited to 500 copies worldwide |  |
 
-## Voorstel: ronde C2, de limited edities met twee soorten exemplaren (2026-12-12)
+## Ronde C2: de limited edities met twee soorten exemplaren
 
-Nog niets gegenereerd of gedraaid. De 30 edities met ronde = C2 in het csv: de 28 uit de oorspronkelijke 66, plus E3295 en E3424. Live nagekeken (alleen gelezen): alle 30 zijn limited, hebben nog geen subeditie en samen 403 eigen foto's (E3424, E3451 en E3582 hebben er geen). Geen van de 60 nieuwe nummers is in gebruik, bij een editie noch bij een subeditie.
+Generator: `scripts/genereer-folio-c2.mjs` (test: `tests/genereerFolioC2.test.ts`). Hij leest de rijen met ronde = C2 en schrijft deze scripts (niet gedraaid):
 
-**Per editie**, naar het voorbeeld van C1 en van het Lettered-script:
+- `datacorrectie-folio-c2-01.sql`: de proef, E3084 Liber Bestiarum (14 foto's, Numbered en Lettered).
+- `-02`: E3666 The Door in the Wall, met één subeditie (zie hieronder).
+- `-03`, `-04` en `-05`: 10, 9 en 9 edities.
+- `datacorrectie-folio-c2-herstel.sql`: het herstel, voor alle porties samen.
+
+Live nagekeken (alleen gelezen, 2026-12-12): alle 30 zijn limited, hebben nog geen subeditie en samen 403 eigen foto's (E3424, E3451 en E3582 hebben er geen). Geen van de 59 nieuwe nummers is in gebruik, bij een editie noch bij een subeditie.
+
+Per editie:
 
 - **De editie** wordt een container: vlag false, oplage leeg. Verder verandert er niets.
-- **C.1**, het hoofdexemplaar: Numbered (of Limited bij E3516), sequence_number 1. Krijgt de fysieke velden van de editie (binding_type, slipcase, dustjacket, clamshell, size_dimensions, typeface), zoals in C1. Alle eigen foto's van de editie gaan naar C.1; is_main blijft.
+- **C.1**, het hoofdexemplaar: Numbered (of Limited bij E3516), sequence_number 1. Krijgt de fysieke velden van de editie (binding_type, slipcase, dustjacket, clamshell, size_dimensions, typeface), zoals in C1, en alle eigen foto's van de editie; is_main blijft.
 - **C.2**: Lettered of Roman Numeral, sequence_number 2. Geen fysieke velden en geen foto's, zoals de Lettered in `datacorrectie-folio-lettered.sql`.
-- **Nummers**: het hele nummer plus .1 en .2 (1262.0 wordt 1262.1 en 1262.2). E2867 heeft al een punt (1245.5) en krijgt dus de geneste vorm 1245.5.1 en 1245.5.2, zoals E1668 in C1.
-- **Labels** (voorstel; het csv heeft nog geen labels voor C2): Numbered "Limited to N numbered copies", Limited "Limited to N copies", Lettered "N lettered copies not for sale" (zoals in het Lettered-script), Roman Numeral "N copies numbered in Roman numerals". Bij zeven edities zegt de colofon ook "signed and numbered" (E3149, E3224, E3295, E3379, E3451, E3457, E3615); dat kan in het label als je dat wilt.
-- **Oplage van de editie**: die is nu leeg, of gelijk aan C.1 (E2867, E2902, E3084, E3149, E3150), of gelijk aan de som (E3666). Het script zou alleen die drie gevallen toelaten.
-- **Porties**: een proef en daarna porties van hoogstens 10. Voorstel voor de proef: E3084 Liber Bestiarum (14 foto's; Numbered en Lettered; de oplage van de editie is die van C.1).
+- **Nummers**: het hele nummer plus .1 en .2 (1262.0 wordt 1262.1 en 1262.2). E2867 heeft al een punt (1245.5) en krijgt dus 1245.5.1 en 1245.5.2, zoals E1668 in C1.
+- **Oplage van de editie**: die moet nu leeg zijn, of gelijk aan C.1 (E2867, E2902, E3084, E3149, E3150), of gelijk aan de som. Anders stopt de generator.
 
-De oplagen komen uit de colofon die in de notes geciteerd wordt, behalve bij E3666 (zie hieronder).
+**Labels (besluiten van Eric, 2026-12-12):**
 
-| Editie | Titel | Nummer | Oplage editie nu | C.1 (foto's, fysieke velden) | C.2 | Foto's |
-|---|---|---|---|---|---|---|
-| E2867 | The Queen Mary Atlas. 2 vols | 1245.5 | 1000 (= C.1) | 1245.5.1 Numbered 1000: "Limited to 1000 numbered copies" | 1245.5.2 Lettered 20: "20 lettered copies not for sale" | 24 |
-| E2902 | Night Thoughts | 1262.0 | 1000 (= C.1) | 1262.1 Numbered 1000: "Limited to 1000 numbered copies" | 1262.2 Lettered 20: "20 lettered copies not for sale" | 33 |
-| E3084 | Liber Bestiarum, Bodley 764 | 1458.0 | 1980 (= C.1) | 1458.1 Numbered 1980: "Limited to 1980 numbered copies" | 1458.2 Lettered 20: "20 lettered copies not for sale" | 14 |
-| E3149 | The Wind in the Willows | 1522.0 | 1000 (= C.1) | 1522.1 Numbered 1000: "Limited to 1000 numbered copies" | 1522.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 14 |
-| E3150 | Metamorphoses | 1523.0 | 2750 (= C.1) | 1523.1 Numbered 2750: "Limited to 2750 numbered copies" | 1523.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3165 | King Henry's Prayer Book | 1537 | leeg | 1537.1 Numbered 980: "Limited to 980 numbered copies" | 1537.2 Lettered 20: "20 lettered copies not for sale" | 13 |
-| E3178 | The Royal Choirbook | 1550 | leeg | 1550.1 Numbered 500: "Limited to 500 numbered copies" | 1550.2 Lettered 20: "20 lettered copies not for sale" | 11 |
-| E3223 | The Fitzwilliam Book of Hours | 1595 | leeg | 1595.1 Numbered 1180: "Limited to 1180 numbered copies" | 1595.2 Lettered 20: "20 lettered copies not for sale" | 13 |
-| E3224 | Rubaiyat of Omar Khayyam, the Astronomer… | 1596 | leeg | 1596.1 Numbered 1000: "Limited to 1000 numbered copies" | 1596.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 15 |
-| E3236 | The Canterbury Tales | 1607.0 | leeg | 1607.1 Numbered 1980: "Limited to 1980 numbered copies" | 1607.2 Lettered 25: "25 lettered copies not for sale" | 15 |
-| E3268 | Mappa Mundi, the Hereford World Map | 1638.0 | leeg | 1638.1 Numbered 1000: "Limited to 1000 numbered copies" | 1638.2 Lettered 20: "20 lettered copies not for sale" | 12 |
-| E3295 | The Rime of the Ancient Mariner, and Thr… | 1665.0 | leeg | 1665.1 Numbered 1000: "Limited to 1000 numbered copies" | 1665.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 15 |
-| E3308 | Spenser's Faerie Queene, a Poem in Six B… | 1678 | leeg | 1678.1 Numbered 1000: "Limited to 1000 numbered copies" | 1678.2 Lettered 25: "25 lettered copies not for sale" | 15 |
-| E3323 | Troilus & Criseyde | 1693 | leeg | 1693.1 Numbered 1250: "Limited to 1250 numbered copies" | 1693.2 Lettered 25: "25 lettered copies not for sale" | 13 |
-| E3349 | Sharpe's Birds of Paradise | 1719 | leeg | 1719.1 Numbered 1000: "Limited to 1000 numbered copies" | 1719.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3359 | The Getty Apocalypse | 1729 | leeg | 1729.1 Numbered 1000: "Limited to 1000 numbered copies" | 1729.2 Lettered 20: "20 lettered copies not for sale" | 13 |
-| E3379 | Travels into Several Remote Nations of t… | 1749 | leeg | 1749.1 Numbered 1000: "Limited to 1000 numbered copies" | 1749.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 4 |
-| E3408 | Japan, Described & Illustrated by the Ja… | 1778 | leeg | 1778.1 Numbered 980: "Limited to 980 numbered copies" | 1778.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3424 | The Sound and the Fury | 1794 | leeg | 1794.1 Numbered 1480: "Limited to 1480 numbered copies" | 1794.2 Lettered 20: "20 lettered copies not for sale" | 0 |
-| E3451 | Just So Stories for Little Children | 1821 | leeg | 1821.1 Numbered 1000: "Limited to 1000 numbered copies" | 1821.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 0 |
-| E3457 | Illustrations of Birds, Drawn for John G… | 1827 | leeg | 1827.1 Numbered 780: "Limited to 780 numbered copies" | 1827.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3476 | Poems of Thomas Gray | 1846 | leeg | 1846.1 Numbered 1000: "Limited to 1000 numbered copies" | 1846.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3501 | Travels in Arabia Deserta | 1871 | leeg | 1871.1 Numbered 780: "Limited to 780 numbered copies" | 1871.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3516 | Fifty Fables of La Fontaine | 1886 | leeg | 1886.1 Limited 1000: "Limited to 1000 copies" | 1886.2 Lettered 25: "25 lettered copies not for sale" | 15 |
-| E3582 | Magna Carta | 1952 | leeg | 1952.1 Numbered 480: "Limited to 480 numbered copies" | 1952.2 Lettered 20: "20 lettered copies not for sale" | 0 |
-| E3604 | The Selected Poems by Rupert Brooke | 1974 | leeg | 1974.1 Numbered 1750: "Limited to 1750 numbered copies" | 1974.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3605 | The Winchester Psalter, Miniature Cycle | 1975 | leeg | 1975.1 Numbered 980: "Limited to 980 numbered copies" | 1975.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3615 | The Golden Ass, or Metamorphoses | 1985 | leeg | 1985.1 Numbered 1000: "Limited to 1000 numbered copies" | 1985.2 Lettered 25: "25 lettered copies not for sale" | 15 |
-| E3640 | The Pearl Manuscript, British Library MS… | 2010 | leeg | 2010.1 Numbered 980: "Limited to 980 numbered copies" | 2010.2 Lettered 20: "20 lettered copies not for sale" | 15 |
-| E3666 | The Door in the Wall | 2036.0 | 1000 (= som) | 2036.1 Numbered 980: "Limited to 980 numbered copies" | 2036.2 Lettered 20: "20 lettered copies not for sale" | 14 |
+- **C.1:** "Limited to N numbered copies" (bij E3516 "Limited to 1000 copies"). Bij de zeven edities met "signed and numbered" volgt het label de formulering van de bron, zonder toevoegingen, met de oplage in cijfers (ook waar de bron "one thousand" schrijft):
+  - E3149 en E3379: "Limited to 1000 copies, signed and numbered by the artist on the etching"
+  - E3224 en E3451: "Limited to 1000 copies, signed and numbered by the artist on the etching"
+  - E3295: "Limited to 1000 copies, signed and numbered by the artist on the engraving"
+  - E3457: "Limited to 780 signed and numbered copies"
+  - E3615: "Limited to 1000 copies signed and numbered by the artist"
+- **C.2 Lettered:** "N lettered copies not for sale" bij alle 24 (besluit van Eric, 2026-12-12). Bij 16 zegt de bron "not for sale". Bij 8 zegt de bron "hors commerce" of "hors de commerce" (E3150, E3268, E3408, E3424, E3582, E3604, E3605, E3640); die C.2-subedities krijgen de formulering van de bron in hun notes, met de plaats in het boek, bv. E3150: *"The edition statement describes these as ‘20 lettered copies hors commerce’."*
+- **C.2 Roman Numeral:** "30 copies numbered in Roman numerals" (E3149, E3224, E3295, E3379, E3451). De bron zegt telkens ook "hors commerce"; dat staat niet in het label.
 
-**Na te kijken: E3666 The Door in the Wall.** De notes zeggen "Limited to 1000 copies" (Folio 78) en verder "726 of 980 copies"; volgens het LibraryThing-wiki zijn het er ook 980. Een lettered oplage staat nergens. Het voorstel Numbered 980 + Lettered 20 is dus afgeleid (1000 − 980). Kies: (a) zo laten, (b) één subeditie Numbered 1000, zoals Folio 78 (dan hoort E3666 in C1), of (c) Numbered 980 zonder C.2, met de 1000 van Folio 78 in de notes van de subeditie.
+Bij E3379 en de vier andere met "notes, zonder citaat" komt de formulering uit de beschrijving in de notes, niet uit een geciteerde colofon.
+
+| Portie | Editie | Titel | C.1 (foto's, fysieke velden) | C.2 | Foto's | Lettered in de bron | Bron van de labels |
+|---|---|---|---|---|---|---|---|
+| 01 | E3084 | Liber Bestiarum, Bodley 764 | 1458.1 Numbered 1980: "Limited to 1980 numbered copies" | 1458.2 Lettered 20: "20 lettered copies not for sale" | 14 | "not for sale" | laatste blad (geciteerd) |
+| 02 | E3666 | The Door in the Wall | 2036 Limited 1000: "Limited to 1000 copies" | — | 14 | — | Folio 78 en LibraryThing (notes) |
+| 03 | E2867 | The Queen Mary Atlas. 2 vols | 1245.5.1 Numbered 1000: "Limited to 1000 numbered copies" | 1245.5.2 Lettered 20: "20 lettered copies not for sale" | 24 | "not for sale" | colofonblad (geciteerd) |
+| 03 | E2902 | Night Thoughts | 1262.1 Numbered 1000: "Limited to 1000 numbered copies" | 1262.2 Lettered 20: "20 lettered copies not for sale" | 33 | "not for sale" | colofon, laatste blad (geciteerd) |
+| 03 | E3149 | The Wind in the Willows | 1522.1 Numbered 1000: "Limited to 1000 copies, signed and numbered by the artist on the etching" | 1522.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 14 | (Roman Numeral) | blad na de tekst (geciteerd) |
+| 03 | E3150 | Metamorphoses | 1523.1 Numbered 2750: "Limited to 2750 numbered copies" | 1523.2 Lettered 20: "20 lettered copies not for sale" | 15 | "hors (de) commerce" → notes | edition statement (geciteerd) |
+| 03 | E3165 | King Henry's Prayer Book | 1537.1 Numbered 980: "Limited to 980 numbered copies" | 1537.2 Lettered 20: "20 lettered copies not for sale" | 13 | "not for sale" | laatste blad (geciteerd) |
+| 03 | E3178 | The Royal Choirbook | 1550.1 Numbered 500: "Limited to 500 numbered copies" | 1550.2 Lettered 20: "20 lettered copies not for sale" | 11 | "not for sale" | laatste blad (geciteerd) |
+| 03 | E3223 | The Fitzwilliam Book of Hours | 1595.1 Numbered 1180: "Limited to 1180 numbered copies" | 1595.2 Lettered 20: "20 lettered copies not for sale" | 13 | "not for sale" | laatste blad (geciteerd) |
+| 03 | E3224 | Rubaiyat of Omar Khayyam, the Astronom… | 1596.1 Numbered 1000: "Limited to 1000 copies, signed and numbered by the artist on the etching" | 1596.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 15 | (Roman Numeral) | blad na de tekst (geciteerd) |
+| 03 | E3236 | The Canterbury Tales | 1607.1 Numbered 1980: "Limited to 1980 numbered copies" | 1607.2 Lettered 25: "25 lettered copies not for sale" | 15 | "not for sale" | edition statement (geciteerd) |
+| 03 | E3268 | Mappa Mundi, the Hereford World Map | 1638.1 Numbered 1000: "Limited to 1000 numbered copies" | 1638.2 Lettered 20: "20 lettered copies not for sale" | 12 | "hors (de) commerce" → notes | certificaat (geciteerd) |
+| 04 | E3295 | The Rime of the Ancient Mariner, and T… | 1665.1 Numbered 1000: "Limited to 1000 copies, signed and numbered by the artist on the engraving" | 1665.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 15 | (Roman Numeral) | blad na de tekst (geciteerd) |
+| 04 | E3308 | Spenser's Faerie Queene, a Poem in Six… | 1678.1 Numbered 1000: "Limited to 1000 numbered copies" | 1678.2 Lettered 25: "25 lettered copies not for sale" | 15 | "not for sale" | notes, zonder citaat |
+| 04 | E3323 | Troilus & Criseyde | 1693.1 Numbered 1250: "Limited to 1250 numbered copies" | 1693.2 Lettered 25: "25 lettered copies not for sale" | 13 | "not for sale" | notes, zonder citaat |
+| 04 | E3349 | Sharpe's Birds of Paradise | 1719.1 Numbered 1000: "Limited to 1000 numbered copies" | 1719.2 Lettered 20: "20 lettered copies not for sale" | 15 | "not for sale" | notes, zonder citaat |
+| 04 | E3359 | The Getty Apocalypse | 1729.1 Numbered 1000: "Limited to 1000 numbered copies" | 1729.2 Lettered 20: "20 lettered copies not for sale" | 13 | "not for sale" | notes, zonder citaat |
+| 04 | E3379 | Travels into Several Remote Nations of… | 1749.1 Numbered 1000: "Limited to 1000 copies, signed and numbered by the artist on the etching" | 1749.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 4 | (Roman Numeral) | notes, zonder citaat |
+| 04 | E3408 | Japan, Described & Illustrated by the… | 1778.1 Numbered 980: "Limited to 980 numbered copies" | 1778.2 Lettered 20: "20 lettered copies not for sale" | 15 | "hors (de) commerce" → notes | blad na de titelpagina (geciteerd) |
+| 04 | E3424 | The Sound and the Fury | 1794.1 Numbered 1480: "Limited to 1480 numbered copies" | 1794.2 Lettered 20: "20 lettered copies not for sale" | 0 | "hors (de) commerce" → notes | blad vóór de titelpagina (geciteerd) |
+| 04 | E3451 | Just So Stories for Little Children | 1821.1 Numbered 1000: "Limited to 1000 copies, signed and numbered by the artist on the etching" | 1821.2 Roman Numeral 30: "30 copies numbered in Roman numerals" | 0 | (Roman Numeral) | blad na de tekst (geciteerd) |
+| 05 | E3457 | Illustrations of Birds, Drawn for John… | 1827.1 Numbered 780: "Limited to 780 signed and numbered copies" | 1827.2 Lettered 20: "20 lettered copies not for sale" | 15 | "not for sale" | edition statement (geciteerd) |
+| 05 | E3476 | Poems of Thomas Gray | 1846.1 Numbered 1000: "Limited to 1000 numbered copies" | 1846.2 Lettered 20: "20 lettered copies not for sale" | 15 | "not for sale" | voorlaatste blad (geciteerd) |
+| 05 | E3501 | Travels in Arabia Deserta | 1871.1 Numbered 780: "Limited to 780 numbered copies" | 1871.2 Lettered 20: "20 lettered copies not for sale" | 15 | "not for sale" | geplakt label (geciteerd) |
+| 05 | E3516 | Fifty Fables of La Fontaine | 1886.1 Limited 1000: "Limited to 1000 copies" | 1886.2 Lettered 25: "25 lettered copies not for sale" | 15 | "not for sale" | edition statement (geciteerd) |
+| 05 | E3582 | Magna Carta | 1952.1 Numbered 480: "Limited to 480 numbered copies" | 1952.2 Lettered 20: "20 lettered copies not for sale" | 0 | "hors (de) commerce" → notes | certificaat (geciteerd) |
+| 05 | E3604 | The Selected Poems by Rupert Brooke | 1974.1 Numbered 1750: "Limited to 1750 numbered copies" | 1974.2 Lettered 20: "20 lettered copies not for sale" | 15 | "hors (de) commerce" → notes | edition statement (geciteerd) |
+| 05 | E3605 | The Winchester Psalter, Miniature Cycle | 1975.1 Numbered 980: "Limited to 980 numbered copies" | 1975.2 Lettered 20: "20 lettered copies not for sale" | 15 | "hors (de) commerce" → notes | laatste blad (geciteerd) |
+| 05 | E3615 | The Golden Ass, or Metamorphoses | 1985.1 Numbered 1000: "Limited to 1000 copies signed and numbered by the artist" | 1985.2 Lettered 25: "25 lettered copies not for sale" | 15 | "not for sale" | edition statement (geciteerd) |
+| 05 | E3640 | The Pearl Manuscript, British Library… | 2010.1 Numbered 980: "Limited to 980 numbered copies" | 2010.2 Lettered 20: "20 lettered copies not for sale" | 15 | "hors (de) commerce" → notes | laatste blad (geciteerd) |
+
+**E3666 The Door in the Wall (besluit van Eric, 2026-12-12).** Uit C2 en in een eigen portie (02). Eén subeditie Limited Edition, oplage 1000, nummer 2036 (het hele nummer, zoals C1), label "Limited to 1000 copies" (Folio 78). In de notes van de subeditie: *"A copy reviewed by u/wcarter (LibraryThing) is numbered "No. 726 of 980 copies"; the LibraryThing wiki also gives 980 copies."* De editie wordt een container: vlag false, oplage leeg. De 14 foto's gaan naar de subeditie.
+
+**Controles vooraf.** Het script stopt als:
+
+- de editie al verwerkt is, of niet van The Folio Society is;
+- ze niet limited gemarkeerd is;
+- ze al een subeditie heeft;
+- nummer, jaar of oplage anders zijn dan in het csv;
+- een foto van de editie ook aan een subeditie hangt;
+- een nieuw nummer (.1, .2 of 2036) al gebruikt wordt door een subeditie (waar ook) of door een andere editie. De foutmelding noemt die rij.
+
+**Controles achteraf.** Het script controleert:
+
+- dat de editie precies de nieuwe subedities heeft;
+- alle velden van elke subeditie, ook nummer, volgorde en notes;
+- de fysieke velden: op C.1 gelijk aan de editie, op C.2 leeg;
+- de foto's: allemaal op C.1, geen op C.2 of op de editie, met hetzelfde aantal hoofdfoto's;
+- de catalogusnummers: de editie houdt haar nummer, en elk nieuw nummer komt precies één keer voor;
+- dat aan de editie alleen de vlag en de oplage veranderd zijn;
+- de totalen van subedities en foto's, en dat er geen foto's zonder eigenaar zijn.
+
+**Werkwijze.** Logboek `datacorrectie_fs_c2`, de back-ups in `datacorrectie_fs_backup_editions` (rol 'c2') en `datacorrectie_fs_backup_photos` (groep 'C2-E…'), en het rapport met script 'c2'. Elk script draait eerst als droogloop (blok A), pas dan met commit (blok B). Het herstel zet foto's, vlag en oplage terug, verwijdert de subedities en stopt als er intussen iets veranderd is, of als een andere tabel naar een nieuwe subeditie verwijst.
+
+**Getest met PGlite**, op een kopie van de live gegevens van de 30 edities en hun 403 foto's (2026-12-12):
+
+- de droogloop van elke portie verandert niets, en het rapport heeft geen FOUT;
+- alle vijf de porties slagen: 59 subedities, 403 foto's op C.1, geen op C.2, en geen editie meer limited;
+- een tweede keer draaien stopt;
+- het herstel stopt bij een verwijzing uit een andere tabel; anders zet het alles terug naar het origineel;
+- een nummer dat al in gebruik is (1458.2, of 2036.0 voor E3666), een andere oplage en een ingebouwde fout (foto's niet verhuisd) worden gestopt en teruggedraaid.
 
 ### E3295 (Rime) en E3424 (Sound and the Fury) in C2
 
 Beide stonden eerst bij de vragen, omdat er een gewone editie van hetzelfde werk is. De vraag was of de limited editie bij die gewone editie hoort (patroon B), of een aparte editie is.
 
-- **E3295 The Rime of the Ancient Mariner** (1665, 2010) tegenover E3770 (2139). Jouw besluit was "apart": volgens Folio 78 is item 2139 "reset … without limitation", dus een andere editie. "Apart" betekent hier: een **eigen editie, niet samenvoegen met E3770**. Het betekent niet de csv-ronde "apart" (eigen script, zoals E2743 en E3127). Omdat E3295 een eigen editie blijft, is het een gewone C2-editie: Numbered 1665.1 (1000) en Roman Numeral 1665.2 (30), volgens de colofon (*"limited to one thousand copies … and thirty copies numbered in Roman numerals"*).
-- **E3424 The Sound and the Fury** (1794, 2012) tegenover E3655: 2 delen tegen 1, met een ander formaat en een andere paginering. Ook een eigen editie, dus C2: Numbered 1794.1 (1480) en Lettered 1794.2 (20), volgens het blad vóór de titelpagina.
+- **E3295 The Rime of the Ancient Mariner** (1665, 2010) tegenover E3770 (2139). Jouw besluit was "apart": volgens Folio 78 is item 2139 "reset … without limitation", dus een andere editie. "Apart" betekent hier: een **eigen editie, niet samenvoegen met E3770**. Het betekent niet de csv-ronde "apart" (eigen script, zoals E2743 en E3127). Omdat E3295 een eigen editie blijft, is het een gewone C2-editie: Numbered 1665.1 (1000) en Roman Numeral 1665.2 (30).
+- **E3424 The Sound and the Fury** (1794, 2012) tegenover E3655: 2 delen tegen 1, met een ander formaat en een andere paginering. Ook een eigen editie, dus C2: Numbered 1794.1 (1480) en Lettered 1794.2 (20).
 
-**Tegenstrijdigheid?** Inhoudelijk niet: in het csv en in de tabel met besluiten staan beide al in C2. Wel verwarrend is dat het woord "apart" twee betekenissen heeft: "aparte editie" in je besluit over E3295, en de csv-ronde "apart". In de tabel met besluiten staat nu "aparte editie".
-
-### Voor een script nodig
-
-1. Akkoord met de labels (en of "signed" erin moet).
-2. Een besluit over E3666.
-3. De proef (E3084 of een andere).
-
-Daarna maak ik `scripts/genereer-folio-c2.mjs` op basis van de C1-generator, met de geneste vorm voor E2867 en de drie toegestane oplagen van de editie.
+Geen tegenstrijdigheid: in het csv en in de tabel met besluiten staan beide al in C2. Alleen het woord "apart" had twee betekenissen; in de tabel met besluiten staat nu "aparte editie".
 
 ## Volgorde vanaf nu
 
 1. **C1**: gedraaid op 2026-12-12 (proef E3772 en porties 02 tot 05, 32 edities).
-2. **C2** (30 edities: de 28, E3295 en E3424). Voorstel hierboven; de generator volgt na Erics besluiten over de labels, E3666 en de proef.
+2. **C2** (30 edities: de 28, E3295 en E3424; E3666 met één subeditie in een eigen portie): scripts klaar, niet gedraaid. Eerst de proef E3084, dan 02 (E3666), dan 03 tot 05.
 3. **Apart**: E3127 met E3360, en E2743 Pepys (voorstellen hieronder).
 4. **Vlag**: E796 en E1277, plus E327 en E2003 (klein).
 5. **Dubbels**: E3400 (S7329) en S7566 bij E3085.
@@ -419,7 +456,7 @@ Voorstel:
 2. **E2743 Pepys** (voorstel hieronder): blijft het nummer van de Limited Edition 1143.1, of wordt het 1143 zoals in C1? En akkoord dat S6229 (Smith Settle, 1143.2) verdwijnt en als zin in de notes van S6228 komt?
 3. **E3127 The Temple of Flora en het portfolio 1730** (voorstel hieronder): akkoord dat S7243 (bij E3127, dubbel van E3360) en S7286 (bij E3360, met het nummer 1501.0 van de limited) verdwijnen? En dat E3127 daarna Numbered 1501.1 (1980, met de count_note over 600) en Lettered 1501.2 (25) krijgt?
 4. **Werkopmerkingen in de notes en de fysieke velden**: beoordeeld; de scripts `notes-opruimen-2-01.sql` t/m `-04.sql` zijn klaar om te draaien (eerst als droogloop).
-5. **C2**: labels, E3666 en de proef (zie het voorstel voor C2).
+5. **C2**: beslist en klaar om te draaien (eerst als droogloop). Alle lettered krijgen "not for sale"; de acht met "hors (de) commerce" houden die formulering in de notes.
 
 ## Werkopmerkingen: tweede opschoning (voorstel, 2026-12-12)
 
