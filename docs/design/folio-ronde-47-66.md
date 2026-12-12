@@ -671,6 +671,164 @@ S7329 heeft niets wat E3799 niet heeft. Formaat, band, letter en slip case zijn 
 
 **Hoe het script eruit zou zien.** Eén script met een droogloop, een back-up en een herstelscript, zoals C2. Het controleert vooraf of de nummers 1637.3 en 1718.3 vrij zijn, en of een andere tabel naar S7329 verwijst. Twee nieuwe edities en twee verhuizende printings is meer dan in C1 en C2; daarom zou ik E3267 en E3348 in een eigen portie zetten, na een portie met de vijf eenvoudige (E796, E1277, E327, E2003, E3400).
 
+### Besluiten van Eric (2026-12-12) en scripts
+
+1. Lettered bij E3267 en E3348: **1637.3 en 1718.3**.
+2. De nieuwe gewone editie krijgt **geen catalogusnummer**. Nagekeken in de code: een editie zonder nummer breekt niets. De feitentabel toont "—", zoeken en de overzichten gebruiken het nummer niet, en de reekspagina sorteert op jaar. Live heeft nu geen enkele editie een leeg catalogusnummer of een lege sequence_number; deze twee worden de eerste. Het script controleert vooraf dat beide kolommen leeg mogen zijn.
+3. Candide: "Limited to 1000 copies, each signed by Quentin Blake".
+4. S7328: "Limited to 1000 copies". S95 houdt het label van de colofon, S94 houdt "normal variant".
+5. De 23 foto's van E327 blijven op S94.
+
+Gegenereerd met `scripts/genereer-folio-d.mjs` (momentopname `folio-d-stand.json`, gedeelde motor `scripts/folio-ingrepen.mjs`):
+- `datacorrectie-folio-d-01.sql` en `-01-herstel.sql`: de vijf eenvoudige (E796, E1277, E327, E2003, E3400);
+- `datacorrectie-folio-d-02.sql` en `-02-herstel.sql`: E3267 en E3348, met de twee nieuwe gewone edities.
+
+Elk script heeft een droogloop (blok A), een eigen back-up (`datacorrectie_fs_d_*`) en controles vooraf en achteraf zoals bij C2. Vooraf: elke waarde die verandert, staat nog zoals in de momentopname; de nummers zijn vrij; geen andere tabel verwijst naar S7329. Achteraf: elk veld staat zoals bedoeld en de rest van elke rij is ongewijzigd. Het herstelscript per portie zet alles terug en vergelijkt elke rij met de back-up. Getest op een kopie van het schema (PGlite): droogloop, echte run, tweede run (stopt), herstel, en elf foutgevallen die elk stoppen.
+
+**Gedraaid (2026-12-12), portie 01 en 02.** Nagekeken op de live gegevens (alleen lezen): de vijf van portie 01 en E3267/E3348 hebben vlag false en geen oplage; S7329 is weg. Nieuwe edities **E4223** The Holy Land, Egypt and Nubia (2014) en **E4224** Candide or Optimism (2016), beide zonder catalogusnummer en sequence_number. Nieuwe Lettered **S8293** (1637.3, 20) en **S8294** (1718.3, 25). De printings S7186 (1637.2) en S7276 (1718.2) staan onder E4223 en E4224; de 14 foto's van E3267 staan op S7185. Op productie laden /edition/4223 en /edition/4224 (200, met de printing en zijn nummer), net als /edition/3267 en /edition/3348 (Numbered of Limited en Lettered).
+
+## Voorstel: B3, patroon B ronde 3 (2026-12-12)
+
+Vier groepen: E2889 Don Quixote, FS-003 The Bible, FS-004 Moby-Dick en E3085 Twelfth Night (uit de Letterpress Shakespeare), plus een first printing voor E3708. Alles is live gelezen op 2026-12-12 (alleen lezen). Er is nog niets gegenereerd of gedraaid. Er bestaan nog geen doorverwijzingen voor deze edities.
+
+Voor elke groep geldt patroon B (`folio-patroon-b-ontwerp.md`): de limited editierij verdwijnt en krijgt een doorverwijzing met haar oude catalogusnummer. Haar limited subedities komen onder de gewone editie en krijgen haar velden (jaar als het verschilt, pages, printer, binder en publisher_url waar leeg, notes alleen op de Numbered). Haar werkkoppeling gaat weg. Bijdragers komen er alleen bij als ze aan beide uitgaven meewerkten. Bestaande catalogusnummers blijven.
+
+### E2889 Don Quixote (1259.0, 2005) onder E2506 (817.0, 1995)
+
+**Nu:**
+- E2889: limited, 1250 exemplaren, 2 delen (de roman in morocco en het boekje *Reading Don Quixote*), clamshell, 263 × 167 × 55 mm. Geen subeditie, 26 foto's op de editie (alle van librarything.com, hoofdfoto 14387). Bijdragers 1069 (Introduction) en 1404 (Translator). De notes: *"[1] … Fourth printing. As catalogue number 817, but measuring 263 × 167 × 55 mm. … It is limited to 1250 copies …"*.
+- E2506 heeft vier printings: S5590 (817.1, 8 foto's), S5591 (817.2, 23 foto's), S5592 (817.3, 1 foto) en **S5593 (1259.0)**: *"Fourth printing: 2005, issued with a commentary, item 1259."*, 0 foto's.
+
+S5593 is dus de uitgave van E2889: hetzelfde nummer, hetzelfde jaar, en de notes van E2889 noemen het zelf de vierde printing. Die vierde printing bestaat alleen als limited set van 1250. Voorstel: **S5593 wordt de limited subeditie**, in plaats van er een nieuwe naast te zetten.
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| S5593 | is_limited_edition | false | true |
+| S5593 | limited_state_id / name | — / — | Limited (8) / "Limited Edition" |
+| S5593 | limited_edition_count | — | 1250 |
+| S5593 | impression_label | "Fourth printing: 2005, issued with a commentary, item 1259." | "Limited to 1250 copies" |
+| S5593 | publication_year | — | 2005 |
+| S5593 | slipcase / clamshell | false / false | false / true |
+| S5593 | size_dimensions, binding_type, typeface | — | "263 × 167 × 55 mm.", Full morocco, "Ehrhardt with Caslon for display (pamphlet)" |
+| S5593 | pages_description, printer, binder | — | van E2889: "[1] As item 817. [2] Pp. [1–4] 5–15 [16].", Memminger MedienCentrum, Real Lachenmaier |
+| S5593 | notes | — | de notes van E2889 (met "Fourth printing" en de colofon) |
+| foto's E2889 (26) | eigenaar | E2889 | S5593; 14387 blijft hoofdfoto |
+| E2889 | | bestaat | weg; werkkoppeling 1 en bijdragers 1069, 1404 weg; doorverwijzing 2889 → 2506, oud nummer 1259.0 |
+
+Ongewijzigd: S5593 houdt nummer 1259.0 en volgorde 4; E2506 en haar drie printings. Bijdragers: 1069 en 1404 staan al op E2506, er komt niemand bij. Blake (347) staat al op E2506.
+
+Wat er op de site verandert: E2506 toont drie printings en een Limited Edition 1250 (2005) met 26 foto's; `/edition/2889` stuurt door naar `/edition/2506`. De titel "Don Quixote. 2 vols" verdwijnt; "2 vols" staat in pages en notes van S5593.
+
+### FS-003 The Bible: E3423 (1793) onder E3326 (1696)
+
+Zoals beslist op 2026-12-11 (`folio-apart-beoordelen.md`); de stand van vandaag is dezelfde.
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| S7242 (1696.0) | edition_id | 3077 | 3326 |
+| S7242 | limited_state_id / name | — / — | Numbered (2) / "Numbered Edition" |
+| S7242 | limited_edition_count | — | 1000 |
+| S7242 | impression_label | "Limited edition, 2011: the same text repackaged as a 1,000-copy numbered …" | het label van S7319 nu ("2011 limited edition: two volumes in full blue-grey goatskin … limited to 1000 copies (+20 lettered copies not for sale)") |
+| S7242 | slipcase, size_dimensions, binding_type, typeface | false, — | van S7319: true, "280 × 192 × 63–68 mm.", Full leather, Swift |
+| S7319 (1696.1) | limited_edition_count | — | 20 |
+| S7319 | impression_label | de hele uitgave | "20 lettered copies, not for sale" |
+| foto's S7319 (15) | eigenaar | S7319 | S7242; 18540 blijft hoofdfoto. Een foto blijft staan als bron of bijschrift "lettered" bevat (nu geen enkele). |
+| S7320 (1793.0) | limited_state_id / name | Limited (8) / — | Named Edition (10) / "The Jubilee Bible" |
+| S7320 | publication_year | — | 2012 |
+| S7320 | binder, pages_description, notes | — | van E3423: Shepherds Sangorski & Sutcliffe, "2 vols, continuous pagination (see notes)", de notes van E3423 |
+| E3326 | is_limited_edition | true | false |
+| E3326 | bijdrager | — | 1543 Norton, David (Editor), zoals op E3077 |
+| E3423 | | bestaat | weg; werkkoppeling 12 weg; doorverwijzing 3423 → 3326, oud nummer 1793 |
+
+Ongewijzigd: de nummers 1696.0, 1696.1 en 1793.0; de fysieke velden van S7319 en S7320; E3077 met haar twee printings en 1 foto; de oplage van E3326 (al leeg). De volgorde van de limitedkaarten komt uit de soort (Lettered, Numbered, Named), niet uit sequence_number, dus die blijft ook.
+
+Na de correctie heeft E3326 geen printing; de pagina toont alleen de drie limitedkaarten. Dat is juist: er bestaat geen gewone uitgave van 1696 (de gewone Bijbel is E3077, een eigen editie).
+
+### FS-004 Moby-Dick: E3763 (2132) onder E3179 (1551)
+
+Zoals beslist op 2026-12-11; de stand van vandaag is dezelfde.
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| E3179 | is_limited_edition | true | false |
+| E3179 | limited_edition_count | 1750 | leeg |
+| S7051 (1551.1) | notes | — | "Two volumes in a black clamshell box: [1] the text, 240 × 178 × 57 mm, pp. [i–vi] vii–xxxii, [1–2] 3–730 [731–736]; [2] Moby-Dick, a commentary by Harold Beaver, 241 × 176 × 27 mm, pp. [i–ii], [1–6] 7–306 [307–310]." |
+| S7052 (2132.0) | publication_year | — | 2017 |
+| S7052 | printer, binder | — | C & C Offset, C & C Offset |
+| S7052 | notes | — | de notes van E3763 |
+| S7052 | publisher_url | — | https://www.foliosociety.com/usa/moby-dick |
+| foto's E3763 (14) | eigenaar | E3763 | S7052; 20636 blijft hoofdfoto |
+| E3763 | | bestaat | weg; werkkoppeling 517 en bijdrager 1617 weg; doorverwijzing 3763 → 3179, oud nummer 2132 |
+
+Ongewijzigd: S7051 (Numbered 1750, 15 foto's), het label en de fysieke velden van S7052. Rockwell Kent (1617) staat al op E3179.
+
+### E3085 Twelfth Night (1459.0, 2008) onder E3708 (2077.0, 2016)
+
+Zoals in `folio-letterpress-shakespeare.md`, met de besluiten van 2026-12-12 voor de Letterpress Shakespeare (Numbered, Lettered .2, begeleidingsdeel weg).
+
+| Rij | Veld | Voor | Na |
+|---|---|---|---|
+| S6899 (1459.1) | edition_id | 3085 | 3708 |
+| S6899 | limited_state_id / name | — / — | Numbered (2) / "Numbered Edition" |
+| S6899 | impression_label | "Volume [1]: the limited letterpress edition of the play (3750 numbered copies … and 25 lettered copies not for sale) …" | "Limited to 3750 numbered copies" |
+| S6899 | publication_year | — | 2008 |
+| S6899 | pages_description, printer, binder | — | van E3085: "Vol. [1]: Pp. [i–ii], [1–11] 12–87 [88–90]. Vol. [2]: Pp. [i–iv] v–viii, 1–247 [248].", Offizin Haag-Drugulin, Real Lachenmaier |
+| S6899 | notes | — | de notes van E3085 (beschrijven beide delen, de colofon, "Available to purchase separately in 2016" en item 2077) |
+| S6900 (1459.2) | | het begeleidingsdeel, 0 foto's | weg |
+| S7566 (2077.0) | | dubbel van E3708 (maat, band, letter, publisher_url gelijk), 0 foto's | weg |
+| nieuw (1459.2) | Lettered | — | bij E3708: Lettered (1), "Lettered Edition", 25, "25 lettered copies not for sale", publication_year 2008, volgorde 2 |
+| E3085 | | bestaat | weg; werkkoppeling 2285 en bijdragers 888, 1553 weg; doorverwijzing 3085 → 3708, oud nummer 1459.0 |
+| nieuw (2077.1) | printing van E3708 | — | "First printing: 2016", niet limited, volgorde 1, publication_year leeg; slipcase, dustjacket, clamshell, maat, band en letter van E3708 (true, false, false, "345 × 236 × 17 mm.", Full buckram, Baskerville); de rest leeg, zoals de first printings van 2026-12-11 |
+
+Ongewijzigd: S6899 houdt oplage 3750, maat, band, letter, clamshell en nummer; E3708 houdt haar velden, notes en 6 foto's. De bezorgers 888 en 1553 staan al op E3708.
+
+Wat er op de site verandert: E3708 toont een Standard-kaart (2016, 1 printing), de Numbered 3750 (2008) en de Lettered 25 (2008); `/edition/3085` stuurt door naar `/edition/3708`.
+
+### Hoe het script eruit zou zien
+
+De gedeelde motor van ronde D (`scripts/folio-ingrepen.mjs`), met een eigen momentopname (`folio-b3-stand.json`) en eigen back-uptabellen (`datacorrectie_fs_b3_*`). De motor krijgt twee nieuwe soorten ingrepen:
+- **editie weg**: werkkoppelingen en bijdragers weg, rij weg, doorverwijzing erbij. Dat gebeurt als laatste, na de verhuizing van subedities en foto's. Het herstel zet de editie eerst terug.
+- **bijdrager erbij** (alleen voor E3326 + 1543).
+
+Controles vooraf, naast die van ronde D:
+- geen andere tabel (opmerkingen, spotlights, foto's) verwijst nog naar een editie die weggaat;
+- er bestaat nog geen doorverwijzing voor 2889, 3423, 3763 en 3085;
+- 1459.2 en 2077.1 zijn vrij (na het verdwijnen van S6900).
+
+Controles achteraf: zoals in ronde D, plus de vier doorverwijzingen en geen foto zonder eigenaar.
+
+Twee porties: **01** = E2889 en FS-004 (eenvoudig, alleen verhuizen), **02** = FS-003 en E3085 met de printing van E3708. Elke portie heeft een droogloop, een back-up en een herstelscript. Na B3 zijn er 5 limited gemarkeerde Folio-edities minder: drie opgeheven (E2889, E3423, E3085) en twee containers (E3326, E3179). E3763 was niet limited.
+
+### Vragen bij B3
+
+1. **S5593 wordt de Limited Edition 1250** (voorstel), of blijft het een printing en komt er een nieuwe limited subeditie naast? Bij een nieuwe subeditie is er een tweede rij met nummer 1259.0 of een nieuw nummer 1259.1, en dezelfde uitgave staat dan twee keer op de pagina.
+2. **Label van S5593.** "Limited to 1250 copies" (de colofon: *"It is limited to 1250 copies"*), zoals in C1?
+3. **Notes van S6899.** De notes van E3085 ongewijzigd (voorstel: ze beschrijven het begeleidingsdeel al, met de losse verkoop in 2016)? Of, zoals bij de andere 38, de vaste zin over het begeleidingsdeel, en de rest van de notes van E3085 weg?
+4. **Reeks 63 (Letterpress Shakespeare).** E3085 is de enige van de twee in de reeks; E3708 heeft geen reeks. Na het opheffen staat Twelfth Night niet meer op de reekspagina. Krijgt E3708 `series_id` 63 (voorstel), of blijft de reeks zonder Twelfth Night? E3708 is zelf geen Letterpress Shakespeare, maar draagt na B3 wel de limited set.
+5. **Fysieke velden van S7319 (Lettered Bible).** In C2 kreeg de Lettered geen fysieke velden. S7319 heeft ze wel (maat, band, letter, slip case). Laten staan (voorstel; het is dezelfde uitgave), of leegmaken zoals in C2?
+
+### Besluiten van Eric (2026-12-12) en scripts
+
+1. S5593 wordt de Limited Edition 1250.
+2. Label "Limited to 1250 copies".
+3. S6899 krijgt de notes van E3085 ongewijzigd, niet de vaste zin.
+4. E3708 krijgt `series_id` 63.
+5. S7319 wordt na het kopiëren naar S7242 leeg qua fysieke velden (slipcase false, maat, band en letter leeg), zoals de Lettered in C2.
+
+Gegenereerd met `scripts/genereer-folio-b3.mjs` (momentopname `folio-b3-stand.json`, gedeelde motor `scripts/folio-ingrepen.mjs`):
+- `datacorrectie-folio-b3-01.sql` en `-01-herstel.sql`: E2889 en FS-004;
+- `datacorrectie-folio-b3-02.sql` en `-02-herstel.sql`: FS-003 en E3085 met de printing 2077.1.
+
+De motor kreeg drie nieuwe ingrepen: een editie opheffen (doorverwijzing erbij, werken en bijdragers weg, als laatste), een bijdrager toevoegen, en foto's van een subeditie naar een andere verhuizen. Eigen back-ups in `datacorrectie_fs_b3_*`, ook van de werk- en bijdragerkoppelingen van de opgeheven edities. Het herstel zet die edities eerst terug, met hun id, en haalt hun doorverwijzing weg.
+
+Controles vooraf, naast die van ronde D: de tabel `edition_redirects` bestaat; er is nog geen doorverwijzing van of naar een editie die weggaat; zo'n editie heeft geen subedities of foto's die de portie niet verhuist, en precies de werken en bijdragers van de momentopname; geen andere tabel verwijst ernaar; Norton staat nog niet op E3326; 1459.2 en 2077.1 zijn vrij. **Foto's van S7319:** noemt een bron of bijschrift toch "lettered", dan stopt het script (in plaats van die foto stil te laten staan), zodat je eerst beslist. Nu noemt geen enkele foto het.
+
+Getest op een kopie van het schema (PGlite): droogloop, echte run, tweede run (stopt), herstel per portie (exact de stand van ervoor), herstel zonder run (stopt), en zestien foutgevallen die elk stoppen. Het resultaat na de echte run is nagekeken: vier doorverwijzingen, 0 foto's zonder eigenaar, E3708 met First printing 2077.1, Numbered 1459.1 en Lettered 1459.2.
+
+**Namen (Eric, 2026-12-12):** waar B3 de subeditie toch al aanraakt, vult het de naam in: S7051 en S7242 "Numbered Edition", S7319 "Lettered Edition".
+
+**Limited subedities met een soort maar zonder naam** (live gelezen op 2026-12-12, alleen lezen): 95 van de 665 limited subedities met een soort, allemaal Folio. Per soort: Limited 72, Numbered 17, Lettered 5, Standard 1. De klaarstaande scripts geven er 28 een naam (LS 23, B3 3, D 2). Er blijven er 67 over: Limited 50, Numbered 12, Lettered 4 en Standard 1 (S7577, 2039.5). De Numbered en Lettered zijn vooral de .2 en .3 van recente Folio-edities (bv. S7703 en S7704 bij E3800). Ter info: 40 limited subedities hebben geen soort.
+
 ## Nog open
 
 1. **De 34 subedities met 407.** Ze staan bij de afzonderlijke toneelstukken ("[Another issue]: 1976, issued together with the other 36 plays as part of The Folio Press Shakespeare box set … see item 407"), met nummer 407 of 407.0. Ze bleven in C1 onaangeroerd; E874 heeft nu zelf S8150 (407.0). Vraag: blijven ze zo, of later opruimen zodat ze naar E874 verwijzen in plaats van zelf het nummer te dragen? Geen haast.
@@ -678,8 +836,9 @@ S7329 heeft niets wat E3799 niet heeft. Formaat, band, letter en slip case zijn 
 3. **E3127 The Temple of Flora en het portfolio 1730** (voorstel hieronder): akkoord dat S7243 (bij E3127, dubbel van E3360) en S7286 (bij E3360, met het nummer 1501.0 van de limited) verdwijnen? En dat E3127 daarna Numbered 1501.1 (1980, met de count_note over 600) en Lettered 1501.2 (25) krijgt?
 4. **Werkopmerkingen in de notes en de fysieke velden**: beoordeeld; de scripts `notes-opruimen-2-01.sql` t/m `-04.sql` zijn klaar om te draaien (eerst als droogloop).
 5. **C2**: gedraaid op 2026-12-12 en nagekeken.
-6. **Ronde D**: vijf vragen, onderaan het voorstel hierboven.
-7. **Letterpress Shakespeare**: acht vragen, in `folio-letterpress-shakespeare.md`.
+6. **Ronde D**: gedraaid op 2026-12-12 en nagekeken (E4223, E4224, S8293, S8294).
+7. **Letterpress Shakespeare**: beslist op 2026-12-12; scripts `datacorrectie-folio-ls-01.sql` t/m `-05.sql` klaar (niet gedraaid), zie `folio-letterpress-shakespeare.md`.
+8. **B3**: beslist op 2026-12-12; scripts `datacorrectie-folio-b3-01.sql` en `-02.sql` klaar (niet gedraaid).
 
 ## Werkopmerkingen: tweede opschoning (voorstel, 2026-12-12)
 
