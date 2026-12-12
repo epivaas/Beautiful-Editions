@@ -1,6 +1,6 @@
 # Folio: de laatste ronde (de "47" en de "66")
 
-Onderzoek van 2026-12-11, besluiten van Eric dezelfde dag (zie onderaan). In de database is nog niets gewijzigd. De gegevens per editie en subeditie staan in `folio-ronde-47-66.csv` (puntkomma's, één rij per subeditie of voorgestelde subeditie).
+Onderzoek van 2026-12-11, besluiten van Eric op 2026-12-11 en 2026-12-12 (zie onderaan). **Stand 2026-12-12: ronde C1 is gedraaid (32 edities, porties 01 tot 05); verder is er in de database nog niets gewijzigd.** Zie "Stand na C1" hieronder. De gegevens per editie en subeditie staan in `folio-ronde-47-66.csv` (puntkomma's, één rij per subeditie of voorgestelde subeditie).
 
 Na ronde A, ronde 2 en Lettered zijn nog **114 Folio-edities limited gemarkeerd**:
 
@@ -11,6 +11,22 @@ Na ronde A, ronde 2 en Lettered zijn nog **114 Folio-edities limited gemarkeerd*
 | Rest | 3 | E3326 Bible (FS-003, al beslist), E2743 Pepys (alleen twee printings), E3127 The Temple of Flora (alleen één printing) |
 
 De laatste twee vallen buiten deze opdracht. Ze horen bij categorie 1 of 2 van groep A: een limited vlag op een editie die alleen gewone printings heeft.
+
+## Stand na C1 (2026-12-12)
+
+Nagekeken op de live gegevens (alleen gelezen): nog **82 Folio-edities limited gemarkeerd** (114 min de 32 van C1). Daarvan hebben er 34 geen subeditie: de 30 van C2, E796 en E1277 (vlag), en E2889 en E3423 (B3). Het limited-filter bij het zoeken heeft de tijdelijke "of editievlag" dus nog nodig.
+
+| Ronde | Aantal | Edities | Waarom nog limited |
+|---|---|---|---|
+| C2 | 30 | E2867, E2902, E3084, E3149, E3150, E3165, E3178, E3223, E3224, E3236, E3268, E3295, E3308, E3323, E3349, E3359, E3379, E3408, E3424, E3451, E3457, E3476, E3501, E3516, E3582, E3604, E3605, E3615, E3640, E3666 | Geen subeditie; krijgen er twee (Numbered of Limited C.1, Lettered of Roman Numeral C.2). Generator nog te maken. |
+| LS | 39 | E2984, E3003, E3011, E3038, E3052, E3063, E3072, E3085, E3110, E3111, E3125, E3132, E3180, E3193, E3197, E3205, E3212, E3250, E3265, E3280, E3281, E3309, E3310, E3331, E3332, E3405, E3406, E3407, E3409, E3477, E3478, E3491, E3492, E3521, E3522, E3548, E3549, E3550, E3551 | Letterpress Shakespeare: begeleidingsdeel hoort bij de limited set (optie a); nog geen script. |
+| B3 | 3 | E2889, E3179, E3423 | Patroon B ronde 3: E2889 onder E2506; E3179 = FS-004 Moby-Dick; E3423 = FS-003 (onder E3326). |
+| FS-003 | 1 | E3326 | The Bible 1696: eigen correctie (folio-apart-beoordelen.md), samen met E3423. |
+| apart | 2 | E2743, E3127 | Pepys en The Temple of Flora: voorstellen hieronder, wachten op Eric. |
+| vlag | 2 | E796, E1277 | Vlag false, geen limited subeditie. |
+| klein | 2 | E327, E2003 | E327: vlag fout (categorie 1). E2003: limited met een gewone printing (categorie 2). |
+| heruitgave | 2 | E3267, E3348 | Eigen gewone editie; de printing verhuist met haar nummer. |
+| dubbel | 1 | E3400 | Container met alleen S7328; S7329 is een dubbel van E3799. |
 
 Werkwijze: per editie heb ik de subedities, de notes en de andere Folio-edities van hetzelfde werk vergeleken. "Formaat" betekent hoogte en breedte binnen 15 mm van elkaar. De citaten hieronder komen uit de notes, die meestal op Folio 78 steunen. Ik heb de catalogus zelf niet. De nummers die nagekeken moeten worden, staan bij elk voorbeeld.
 
@@ -110,6 +126,8 @@ Twee reeksen besluiten van dezelfde dag, en een derde op 2026-12-12 (E3177 en E8
 | E2743 Pepys | Voorstel: één Limited Edition 1000 (hieronder). | apart |
 
 ## Ronde C1: de limited edities met één subeditie
+
+**Gedraaid op 2026-12-12: porties 01 tot 05, 32 edities.** Nagekeken op de live gegevens (alleen gelezen): alle 32 zijn een container (vlag false, oplage leeg) met precies één limited subeditie. E874 heeft S8150 met 407.0, oplage 675 en de notes over de 750; 407 of 407.0 komt nu 35 keer voor (de 34 van de toneelstukken en S8150). De back-uptabellen `datacorrectie_fs_*` en het logboek `datacorrectie_fs_c1` blijven staan tot Eric ze opruimt.
 
 Generator: `scripts/genereer-folio-c1.mjs` (test: `tests/genereerFolioC1.test.ts`). Hij leest de rijen met ronde = C1 en schrijft deze scripts:
 
@@ -212,7 +230,7 @@ Een streepje bij de portie betekent: nog niet in een script.
 
 ## Volgorde vanaf nu
 
-1. **C1** (dit script): eerst de proef E3772, dan de porties 02 tot 05.
+1. **C1**: gedraaid op 2026-12-12 (proef E3772 en porties 02 tot 05, 32 edities).
 2. **C2** (30 edities: de 28, E3295 en E3424). Dit vraagt nog een generator, met C.1 en C.2 en de foto's naar de eerste subeditie.
 3. **Apart**: E3127 met E3360, en E2743 Pepys (voorstellen hieronder).
 4. **Vlag**: E796 en E1277, plus E327 en E2003 (klein).
@@ -329,9 +347,31 @@ Voorstel:
 
 ## Nog open
 
-1. **E2743 Pepys.** Blijft het nummer 1143.1 of wordt het 1143? En akkoord met het weghalen van S6229?
-2. **E3127 / E3360.** Akkoord met het weghalen van S7243 en S7286?
-3. **De 34 subedities met 407** (later, geen haast): opruimen zodat ze naar E874 verwijzen in plaats van zelf het nummer te dragen?
+1. **De 34 subedities met 407.** Ze staan bij de afzonderlijke toneelstukken ("[Another issue]: 1976, issued together with the other 36 plays as part of The Folio Press Shakespeare box set … see item 407"), met nummer 407 of 407.0. Ze bleven in C1 onaangeroerd; E874 heeft nu zelf S8150 (407.0). Vraag: blijven ze zo, of later opruimen zodat ze naar E874 verwijzen in plaats van zelf het nummer te dragen? Geen haast.
+2. **E2743 Pepys** (voorstel hieronder): blijft het nummer van de Limited Edition 1143.1, of wordt het 1143 zoals in C1? En akkoord dat S6229 (Smith Settle, 1143.2) verdwijnt en als zin in de notes van S6228 komt?
+3. **E3127 The Temple of Flora en het portfolio 1730** (voorstel hieronder): akkoord dat S7243 (bij E3127, dubbel van E3360) en S7286 (bij E3360, met het nummer 1501.0 van de limited) verdwijnen? En dat E3127 daarna Numbered 1501.1 (1980, met de count_note over 600) en Lettered 1501.2 (25) krijgt?
+4. **Werkopmerkingen in de notes en de fysieke velden**: `notes-opruimen-2-voorstel.csv` (36 rijen) wacht op Erics beoordeling. Het SQL-script volgt pas daarna, zoals bij de eerste opschoning.
+
+## Werkopmerkingen: tweede opschoning (voorstel, 2026-12-12)
+
+`notes-opruimen-2-voorstel.csv`, zelfde kolommen als `notes-opruimen-voorstel.csv` van 10 december, plus `weg`: de stukken die verdwijnen, gescheiden door ‖. De eerste opschoning is gedraaid: van haar Folio-rijen hebben er 216 in de database de goedgekeurde tekst. De werkopmerkingen hieronder heeft ze niet meegenomen. Gezocht in alle 2694 Folio-edities en 4878 subedities, in notes, details, label en de fysieke velden, op onder meer "project-assigned", "per … review", "set TRUE", "none of the standard", veldnamen (title_english, size_dimensions, Sub_cat …), "subedition", "treated as", "base template", "please confirm" en "not broken out". Niets gewijzigd.
+
+Dezelfde regels als de eerste keer: alleen schrappen, en een hoofdletter als het begin van een zin wegvalt. Elk weg te halen stuk komt precies één keer voor in de huidige tekst.
+
+| Actie | Aantal | Wat |
+|---|---|---|
+| aanpassen | 32 | werknotities over de database of het onderzoek, plus de fysieke velden van E740 en S8128 |
+| nakijken | 3 | "see subeditions" bij E1104 en E1122; "limitation count not confirmed" bij S4361 (E2003), eerder een feit voor de lezer |
+| bewaren | 1 | E1206: op 10 december koos Eric hier al "bewaren" |
+
+De drie die Eric noemde:
+
+- **E2726 (1132):** de zin "is_limited_edition set TRUE on …" verdwijnt; het feit staat al eerder in de notes (colophon: 1000 numbered + 100).
+- **E1668 (1002.5):** "; project-assigned number" en "It is a non-official, project-assigned number." verdwijnen, en van de zin over het auteursveld blijft alleen "No individual editor is credited for this specific edition."
+- **E740 en S8128 (290.5):** formaat "28.6 × 25.5 cm" zonder "(per Folio Archives review; no mm/thickness given)"; binding eindigt op "(portfolio format)" zonder "— none of the standard … fields apply".
+- **E3479 (1849):** geen werkopmerking gevonden. De fysieke velden zeggen "various (see notes)"; dat staat bij 245 velden van Folio en is in dit voorstel niet meegenomen.
+
+Niet in het voorstel: bronvermeldingen ("Confirmed by the LibraryThing wiki", "per a Folio Archives review" in de notes), namen zoals Eric Gill, en de printings S724 t/m S728 van E658 (op 10 december uitdrukkelijk zo gelaten). Bij E874 eindigen de notes met een herhaling van het begin van de inhoudsopgave; dat staat in de opmerking, niet in het voorstel.
 
 ## Nagekeken op 2026-12-12
 
