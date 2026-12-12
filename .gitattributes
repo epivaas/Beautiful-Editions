@@ -1,0 +1,3 @@
+# Line endings: LF in the repository and in the working copy, also on Windows (core.autocrlf).
+# The generated correction scripts are compared byte for byte with the generator output in the tests.
+* text=auto eol=lf
